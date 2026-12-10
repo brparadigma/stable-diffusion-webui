@@ -3,14 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>2B2R</title>
+<title>BR22</title>
 <style>
 /* App de una columna: barra superior, contenido por pestaña y navegación fija abajo. */
 @font-face{font-family:'Instrument Sans';src:url('fonts/InstrumentSans.ttf');font-weight:400 700;font-stretch:75% 100%;font-style:normal}
 @font-face{font-family:'Instrument Sans';src:url('fonts/InstrumentSans-Italic.ttf');font-weight:400 700;font-stretch:75% 100%;font-style:italic}
 @font-face{font-family:'Bitcount';src:url('fonts/BitcountGridSingle.ttf');font-weight:100 900}
-@font-face{font-family:'Instrument Serif';src:url('fonts/InstrumentSerif-Italic.ttf');font-style:italic}
-/* Oscura, con la paleta de Sholem: rojo y azul en partes iguales, violeta de apoyo. Números en puntos, títulos en itálica condensada. */
+/* BR22 · oscura, con la paleta de Sholem: rojo y azul en partes iguales, violeta de apoyo. Números en puntos, títulos en itálica condensada. */
 :root{
   --bg:#161616; --surface:#1E1E1E; --surface-2:#272625; --ink:#FCF9F2; --muted:#A39E95; --line:#2E2D2B;
   --accent:#D33535; --accent-soft:rgba(211,53,53,.16); --on-accent:#FCF9F2;
@@ -23,7 +22,7 @@
   --g-blue:radial-gradient(140% 120% at 0% 0%,rgba(84,104,220,.55) 0%,rgba(12,20,55,0) 65%),#121831;
   --g-violet:radial-gradient(140% 120% at 0% 0%,rgba(115,67,152,.75) 0%,rgba(115,67,152,0) 65%),#1E1E1E;
   --display:'Instrument Sans',system-ui,sans-serif; --body:'Instrument Sans',system-ui,sans-serif;
-  --dots:'Bitcount',ui-monospace,monospace; --serif:'Instrument Serif',Georgia,serif;
+  --dots:'Bitcount',ui-monospace,monospace;
   color-scheme:dark;
 }
 
@@ -211,7 +210,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surfa
 .toast.on{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.toast{transition:none}}
 
-/* ===== 2B2R ===== */
+/* ===== BR22 ===== */
 body{font-size:15px;letter-spacing:.005em}
 h1,h2{font-family:var(--display);font-style:italic;font-stretch:78%;font-weight:700;text-transform:uppercase;letter-spacing:0;line-height:.98}
 h3{font-family:var(--body);font-style:normal;font-weight:600;font-size:1.05rem;text-transform:none}
@@ -227,8 +226,8 @@ h3{font-family:var(--body);font-style:normal;font-weight:600;font-size:1.05rem;t
 
 /* header */
 .bar{background:rgba(22,22,22,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:12px 16px}
-.bar .logo{width:42px;height:42px;flex:none}
-.bar .hi{font-family:var(--serif);font-style:italic;font-size:1.35rem;line-height:1.05}
+.bar .logo{display:flex;flex:none;height:44px}.bar .logo svg{height:44px;width:auto}
+.bar .hi{font-family:var(--body);font-weight:600;font-size:1.15rem;line-height:1.1;letter-spacing:-.01em}
 .bar .sub{font-size:.74rem;letter-spacing:.02em}
 .cdw{display:flex;flex-direction:column;align-items:flex-end;line-height:1}
 .cdw .dots{font-size:1.9rem;color:var(--red)}
@@ -250,7 +249,8 @@ nav.tabs{background:rgba(22,22,22,.92);-webkit-backdrop-filter:blur(14px);backdr
 .hero .chips{display:flex;gap:6px;flex-wrap:wrap}
 .hero .chip{font-size:.74rem;font-weight:600;padding:5px 10px;border-radius:999px;background:rgba(22,22,22,.28);border:1px solid rgba(252,249,242,.18)}
 .hero .go{align-self:flex-start;background:var(--cream);color:#161616}
-.hero .mark{position:absolute;right:-18px;bottom:-26px;width:150px;opacity:.16;pointer-events:none}
+.hero .mark{position:absolute;right:-46px;bottom:-40px;height:220px;width:auto;opacity:.12;pointer-events:none;z-index:0}
+.hero>*:not(.mark){position:relative;z-index:1}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .tile{border-radius:22px;padding:14px;background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;gap:6px;min-width:0;min-height:132px}
 .tile.wide{grid-column:1/-1;min-height:0}
@@ -353,7 +353,7 @@ details[open]>.sbody,details.tech[open]>*:not(summary){animation:rise .35s ease 
 </head>
 <body>
 <header class="bar">
-  <svg class="logo" viewBox="40 40 320 320" aria-label="2B2R"><rect x="40" y="40" width="320" height="320" rx="64" fill="#FCF9F2"/><g transform="translate(200 200) scale(.86) translate(-200 -200)" font-family="Instrument Sans" font-weight="700" font-size="168" fill="#161616" stroke="#161616" stroke-width="20" stroke-linejoin="round" paint-order="stroke" text-anchor="middle"><text x="131" y="190">2</text><text x="268" y="190">B</text><text x="131" y="336">2</text><text x="268" y="336">R</text></g></svg>
+  <span id="hdr-logo" class="logo"></span>
   <div class="grow"><div class="hi">Buenas, Berre</div><div class="sub" id="bar-sub">#22 · Central</div></div>
   <div class="cdw"><span class="dots" id="cd">—</span><span>días</span></div>
 </header>
@@ -679,6 +679,16 @@ function techHtml(k){
 }
 
 
+/* ---------- logo BR22: letras modulares (bloque horizontal o cuadrado) ---------- */
+const LG={B:'M0 0H62A30 30 0 0 1 62 60A30 30 0 0 1 62 120H0Z',R:'M0 0H64A30 30 0 0 1 72 59L100 120H54L36 74V120H0Z',T:'M0 0H50A50 50 0 0 1 100 50V60L52 92H100V120H0V90L48 58H0Z'};
+const LH={B:[[42,30],[42,90]],R:[[44,30]],T:[[46,29]]};
+let _lgN=0;
+function logoSvg(layout,fill,cls,attrs){ const id='lg'+(++_lgN), gap=9, W=100, H=120;
+  const pos=layout==='h'?[['B',0,0],['R',W+gap,0],['T',2*(W+gap),0],['T',3*(W+gap),0]]:[['B',0,0],['R',W+gap,0],['T',0,H+gap],['T',W+gap,H+gap]];
+  const w=layout==='h'?4*W+3*gap:2*W+gap, h=layout==='h'?H:2*H+gap;
+  const holes=pos.map(([k,x,y])=>LH[k].map(([hx,hy])=>`<circle cx="${x+hx}" cy="${y+hy}" r="12" fill="#000"/>`).join('')).join('');
+  const shapes=pos.map(([k,x,y])=>`<path transform="translate(${x} ${y})" d="${LG[k]}"/>`).join('');
+  return `<svg class="${cls||''}" ${attrs||''} viewBox="-4 -4 ${w+8} ${h+8}" aria-label="BR22"><defs><mask id="${id}"><rect x="-10" y="-10" width="${w+20}" height="${h+20}" fill="#fff"/>${holes}</mask></defs><g mask="url(#${id})" fill="${fill}" stroke="${fill}" stroke-width="5" stroke-linejoin="round">${shapes}</g></svg>`; }
 /* ---------- íconos ---------- */
 const ICO={
   gym:'<path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/>',
@@ -742,7 +752,7 @@ function renderHoy(){
   const todayS=sess.find(x=>x.date===TODAY);
   const next=sess.find(x=>x.date>TODAY);
   const w=currentWeek(); const p=PH[w.ph];
-  const mark=`<svg class="mark" viewBox="40 40 320 320"><g font-family="Instrument Sans" font-weight="700" font-size="168" fill="#FCF9F2" stroke="#FCF9F2" stroke-width="20" stroke-linejoin="round" paint-order="stroke" text-anchor="middle"><text x="131" y="190">2</text><text x="268" y="190">B</text><text x="131" y="336">2</text><text x="268" y="336">R</text></g></svg>`;
+  const mark=logoSvg('s','#FCF9F2','mark');
   if(TODAY>=PRESEASON){
     const hechas=sess.filter(x=>done[`w${x.w.n}-${x.i}`]).length;
     html+=`<section class="hero">${mark}<span class="eyebrow">${esc(dateLbl)}</span><h2>Arrancó la pretemporada</h2><p>Hiciste ${hechas} de ${sess.length} sesiones. Mirá tu progreso en Tests.</p></section>`;
@@ -974,7 +984,7 @@ function renderGuia(){
     <div class="field"><label for="imp">Pegá una copia para restaurarla</label><textarea id="imp" placeholder='{"done":...}'></textarea></div>
     <div class="row"><button class="btn small" type="button" id="imp-btn" onclick="importData()">Restaurar copia</button></div>
   </div>
-  <p class="muted" style="font-size:.8rem">Plan general armado con tus datos. No reemplaza la evaluación médica ni el criterio de tu kinesiólogo. 2B2R · versión 3.0.</p>`;
+  <p class="muted" style="font-size:.8rem">Plan general armado con tus datos. No reemplaza la evaluación médica ni el criterio de tu kinesiólogo. BR22 · versión 3.1.</p>`;
 }
 function exportData(){ const t=JSON.stringify({done,tests:res,log:foodLog}); if(A) A.share(t); else copyText(t); }
 let impArmed=false;
@@ -1238,6 +1248,7 @@ function renderAll(){ renderBar(); renderHoy(); renderPlan(); renderTests(); ren
 
 if(A) TESTS.forEach(t=>{ try{A.setTestDone(t.id,fieldDone(t.id));}catch(e){} });
 if(TODAY>=LOG_FROM&&TODAY<=LOG_TO) nutSub='registro';
+document.getElementById('hdr-logo').innerHTML=logoSvg('s','#FCF9F2','');
 renderAll(); renderGuia();
 let lt=''; try{ lt=A?A.launchTab():''; }catch(e){}
 showTab(lt||'hoy');
