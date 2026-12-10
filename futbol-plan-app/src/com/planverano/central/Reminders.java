@@ -118,7 +118,7 @@ final class Reminders {
             PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         Notification n = new Notification.Builder(c, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat)
-            .setColor(0xFF16704A)
+            .setColor(0xFFD33535)
             .setContentTitle(title)
             .setContentText(text)
             .setStyle(new Notification.BigTextStyle().bigText(text))
