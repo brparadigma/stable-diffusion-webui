@@ -133,6 +133,19 @@ table.ing td.x{font-size:.76rem;color:var(--muted);white-space:normal;text-align
 .hand td,.hand th{text-align:center}.hand td:first-child,.hand th:first-child{text-align:left}.hand td small{display:block;color:var(--muted);font-size:.74rem}
 .callout-card{background:var(--accent-soft);border-color:transparent;font-size:.88rem}
 .card ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:5px}
+/* registro */
+.daychips{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.daychips button{appearance:none;font:inherit;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 0;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;min-width:0}
+.daychips button span{font-size:.62rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.daychips button b{font-family:var(--display);font-size:1.15rem;line-height:1}
+.daychips button i{width:7px;height:7px;border-radius:50%;border:1px solid var(--muted)}
+.daychips button i.part{background:var(--warn);border-color:var(--warn)}.daychips button i.full{background:var(--accent);border-color:var(--accent)}
+.daychips button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.logent{display:grid;grid-template-columns:112px minmax(0,1fr) auto;gap:6px;align-items:start}
+.logent input,.logent textarea{font:inherit;font-size:.9rem;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%;min-width:0}
+.logent textarea{resize:vertical;min-height:44px;font-family:inherit}
+.logent .del{appearance:none;border:0;background:none;color:var(--muted);font:inherit;font-size:.85rem;padding:8px 4px;cursor:pointer;white-space:nowrap}
+.logent .del.armed{color:var(--bad);font-weight:700}
 /* plan */
 .phases{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.8rem}
 .phases span{display:inline-flex;align-items:center;gap:6px}
@@ -590,6 +603,7 @@ function renderHoy(){
   }
   const nt=NUT[dayType(TODAY)];
   html+=`<div class="card"><span class="eyebrow">Comida de hoy</span><p><b>Día de ${nt.name.toLowerCase()}:</b> ${nt.kcal} kcal · proteína ${nt.p} g · hidratos ${nt.c} g · grasas ${nt.g} g</p><div class="row"><button class="btn ghost small" type="button" onclick="showTab('nutri')">Ver comidas</button></div></div>`;
+  if(TODAY>=LOG_FROM&&TODAY<=LOG_TO){ const c=logCount(TODAY); html+=`<div class="card"><span class="eyebrow">Registro de comidas</span><p>Hoy anotaste ${c} de 4 comidas.</p><div class="row"><button class="btn small" type="button" onclick="nutSub='registro';logSel=TODAY;showTab('nutri');renderNutri()">Anotar lo que comí</button></div></div>`; }
   el.innerHTML=html;
 }
 
@@ -770,9 +784,9 @@ function renderGuia(){
     <div class="field"><label for="imp">Pegá una copia para restaurarla</label><textarea id="imp" placeholder='{"done":...}'></textarea></div>
     <div class="row"><button class="btn small" type="button" id="imp-btn" onclick="importData()">Restaurar copia</button></div>
   </div>
-  <p class="muted" style="font-size:.8rem">Plan general armado con tus datos. No reemplaza la evaluación médica ni el criterio de tu kinesiólogo. Versión 2.2.</p>`;
+  <p class="muted" style="font-size:.8rem">Plan general armado con tus datos. No reemplaza la evaluación médica ni el criterio de tu kinesiólogo. Versión 2.3.</p>`;
 }
-function exportData(){ const t=JSON.stringify({done,tests:res}); if(A) A.share(t); else copyText(t); }
+function exportData(){ const t=JSON.stringify({done,tests:res,log:foodLog}); if(A) A.share(t); else copyText(t); }
 let impArmed=false;
 function importData(){
   const raw=document.getElementById('imp').value.trim(); let data;
@@ -780,6 +794,7 @@ function importData(){
   if(!data||typeof data.done!=='object'||typeof data.tests!=='object'){ toast('La copia no es válida.'); return; }
   if(!impArmed){ impArmed=true; document.getElementById('imp-btn').textContent='Tocá de nuevo para reemplazar tus datos'; return; }
   done=data.done; res=data.tests; store.set('pvc-done',done); store.set('pvc-tests',res);
+  if(data.log&&typeof data.log==='object'){ foodLog=data.log; saveLog(); }
   if(A) TESTS.forEach(t=>{ try{A.setTestDone(t.id,fieldDone(t.id));}catch(e){} });
   impArmed=false; renderAll(); toast('Copia restaurada.');
 }
@@ -932,10 +947,70 @@ function nutShop(){
       <li>Cintura a la altura del ombligo cada 2 semanas: tiene que bajar 2–3 cm hasta febrero.</li>
       <li>Si bajás más de 0,5 kg por semana o te falta energía, sumá 40 g de hidratos por día. Si suben el peso y la cintura, sacá 40 g de hidratos en la cena de los días de descanso.</li></ul></div>`;
 }
+/* ---------- registro de comidas ---------- */
+const LOG_FROM='2026-12-09', LOG_TO='2026-12-16';
+const LOG_MEALS=[['desayuno','Desayuno'],['almuerzo','Almuerzo'],['merienda','Merienda'],['cena','Cena']];
+const LOG_SEED={
+  '2026-12-09':{
+    desayuno:[{t:'10:30',x:'3 huevos revueltos, 2 tostadas integrales con queso fregar light y 6–7 frutillas'}],
+    almuerzo:[{t:'14:00',x:'Pechuga de pollo con ensalada de lechuga y tomate + rapiditas de quinoa integrales (Aiken)'}],
+    merienda:[{t:'17:00',x:'Pre-entreno: 1 pan integral con rodajas de port salut'},{t:'19:30',x:'Post-entreno: barrita proteica Muecas SportClub + banana'}],
+    cena:[{t:'21:30',x:'Bife de cuadril con zapallitos salteados, arroz blanco y papas al horno'},{t:'',x:'Postre: media barrita proteica SportClub + 1 galletita'}]},
+  '2026-12-10':{
+    desayuno:[{t:'11:15',x:'2 tostadas integrales con queso port salut + palta'}],
+    almuerzo:[{t:'13:30',x:'Ensalada con ½ lata de atún, 1 huevo, zanahoria, choclo, arroz blanco, tomates secos y palta'}]}
+};
+let foodLog=store.get('pvc-log',null);
+if(!foodLog){ foodLog=JSON.parse(JSON.stringify(LOG_SEED)); store.set('pvc-log',foodLog); }
+function logDays(){ const out=[]; let d=D(LOG_FROM); const end=D(LOG_TO); while(d<=end){ out.push(iso(d)); d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1); } return out; }
+let logSel=null, logDelArmed=null;
+function logDay(d){ if(!foodLog[d]) foodLog[d]={}; LOG_MEALS.forEach(([k])=>{ if(!foodLog[d][k]) foodLog[d][k]=[]; }); return foodLog[d]; }
+function logCount(d){ const x=foodLog[d]; if(!x) return 0; return LOG_MEALS.filter(([k])=>(x[k]||[]).some(e=>e.x&&e.x.trim())).length; }
+function saveLog(){ store.set('pvc-log',foodLog); }
+function nowHM(){ const n=new Date(); return `${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}`; }
+function nutLog(){
+  const days=logDays();
+  if(!logSel) logSel=days.includes(TODAY)?TODAY:(TODAY<LOG_FROM?LOG_FROM:LOG_TO);
+  const d=logSel, day=logDay(d), typ=NUT[dayType(d)];
+  const chips=days.map(x=>{const dd=D(x); const c=logCount(x); return `<button type="button" aria-pressed="${x===d}" onclick="logSel='${x}';logDelArmed=null;renderNutri()"><span>${DOW[dd.getDay()]}</span><b>${dd.getDate()}</b><i class="${c===4?'full':c?'part':''}"></i></button>`;}).join('');
+  const meals=LOG_MEALS.map(([k,label])=>{
+    const items=day[k];
+    const rows=items.map((e,i)=>{const id=`${d}|${k}|${i}`; const armed=logDelArmed===id;
+      return `<div class="logent"><input type="time" aria-label="Horario" value="${esc(e.t||'')}" data-log="${id}" data-f="t"><textarea rows="${Math.max(2,Math.ceil((e.x||'').length/26))}" aria-label="Qué comiste" placeholder="Qué comiste" data-log="${id}" data-f="x">${esc(e.x||'')}</textarea><button type="button" class="del${armed?' armed':''}" aria-label="Borrar" onclick="logDelete('${id}')">${armed?'¿Borrar?':'✕'}</button></div>`;}).join('');
+    return `<div class="card logmeal"><div class="row" style="justify-content:space-between"><h3>${label}</h3><button type="button" class="btn ghost small" onclick="logAdd('${k}')">+ Agregar</button></div>${rows||'<p class="muted" style="font-size:.86rem">Todavía no anotaste nada.</p>'}</div>`;
+  }).join('');
+  return `<div class="card"><span class="eyebrow">Registro de comidas · 9 al 16 de diciembre</span><p class="muted" style="font-size:.86rem">Anotá qué comiste y a qué hora. Se guarda solo mientras escribís. Podés agregar más de una cosa por comida (por ejemplo, la merienda pre y post entreno).</p></div>
+    <div class="daychips" role="group" aria-label="Día">${chips}</div>
+    <div class="card"><h2>${esc(DOWL[D(d).getDay()].replace(/^./,c=>c.toUpperCase()))} ${D(d).getDate()} de ${['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][D(d).getMonth()]}</h2>
+      <p class="muted">Día de ${typ.name.toLowerCase()} · objetivo ${typ.kcal} kcal · ${logCount(d)} de 4 comidas anotadas</p></div>
+    ${meals}
+    <div class="row"><button class="btn" type="button" onclick="shareLog()">Compartir registro</button></div>
+    <p class="muted" style="font-size:.8rem">Compartilo conmigo cuando termines la semana y te digo qué ajustar. El registro también se incluye en la copia de seguridad de la Guía.</p>`;
+}
+window.logAdd=function(k){ const day=logDay(logSel); day[k].push({t:logSel===TODAY?nowHM():'',x:''}); saveLog(); renderNutri();
+  const ta=document.querySelectorAll(`textarea[data-log^="${logSel}|${k}|"]`); if(ta.length) ta[ta.length-1].focus(); };
+window.logDelete=function(id){ if(logDelArmed!==id){ logDelArmed=id; renderNutri(); return; }
+  const [d,k,i]=id.split('|'); foodLog[d][k].splice(+i,1); logDelArmed=null; saveLog(); renderNutri(); toast('Borrado.'); };
+function logText(){
+  const lines=['Registro de comidas · Plan Verano'];
+  logDays().forEach(d=>{ const x=foodLog[d]; if(!x||!logCount(d)) return; lines.push('', `${fmt(d)} (día de ${NUT[dayType(d)].name.toLowerCase()})`);
+    LOG_MEALS.forEach(([k,l])=>{ (x[k]||[]).filter(e=>e.x&&e.x.trim()).forEach(e=>lines.push(`- ${l}${e.t?' '+e.t:''}: ${e.x.trim()}`)); }); });
+  return lines.join('\n');
+}
+window.shareLog=function(){ const t=logText(); if(A) A.share(t); else copyText(t); };
+document.addEventListener('input',e=>{
+  const el=e.target; if(!el.dataset||!el.dataset.log) return;
+  const [d,k,i]=el.dataset.log.split('|'); const day=logDay(d); if(!day[k][+i]) return;
+  day[k][+i][el.dataset.f]=el.value; saveLog();
+  if(el.tagName==='TEXTAREA'){ el.style.height='auto'; el.style.height=el.scrollHeight+'px'; }
+  if(logDelArmed){ logDelArmed=null; }
+});
+document.addEventListener('change',e=>{ if(e.target.dataset&&e.target.dataset.log){ const c=document.querySelector('.daychips button[aria-pressed="true"] i'); if(c){ const n=logCount(logSel); c.className=n===4?'full':n?'part':''; } } });
+
 function renderNutri(){
   const el=document.getElementById('tab-nutri');
-  const subs=[['menu','Menú'],['eq','Equivalencias'],['plato','Plato'],['partido','Partido'],['super','Súper']];
-  const body={menu:nutMenu,eq:nutEq,plato:nutPlate,partido:nutMatch,super:nutShop}[nutSub]();
+  const subs=[['registro','Registro'],['menu','Menú'],['eq','Equivalencias'],['plato','Plato'],['partido','Partido'],['super','Súper']];
+  const body={registro:nutLog,menu:nutMenu,eq:nutEq,plato:nutPlate,partido:nutMatch,super:nutShop}[nutSub]();
   el.innerHTML=`<div class="subnav" role="tablist">${subs.map(([k,l])=>`<button type="button" role="tab" aria-selected="${k===nutSub}" onclick="nutSub='${k}';renderNutri();window.scrollTo(0,0)">${l}</button>`).join('')}</div>${body}`;
 }
 
@@ -971,6 +1046,7 @@ function renderBar(){
 function renderAll(){ renderBar(); renderHoy(); renderPlan(); renderTests(); renderNutri(); }
 
 if(A) TESTS.forEach(t=>{ try{A.setTestDone(t.id,fieldDone(t.id));}catch(e){} });
+if(TODAY>=LOG_FROM&&TODAY<=LOG_TO) nutSub='registro';
 renderAll(); renderGuia();
 let lt=''; try{ lt=A?A.launchTab():''; }catch(e){}
 showTab(lt||'hoy');
