@@ -113,6 +113,26 @@ details.tech>summary::before{content:"▸ "}details.tech[open]>summary::before{c
 .meal p{margin:2px 0 0;font-size:.86rem}
 .pp{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}.pp span{font-size:.7rem;font-weight:700;padding:2px 6px;border-radius:4px;background:var(--accent-soft);color:var(--accent)}
 .pp span.c{background:var(--rod-soft);color:var(--rod)}.pp span.g{background:var(--evo-soft);color:var(--evo)}
+/* nutrición: menús */
+.subnav{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.subnav button{appearance:none;font:inherit;font-size:.82rem;font-weight:600;white-space:nowrap;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.subnav button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.nmh{display:grid;grid-template-columns:52px 1fr;gap:8px;align-items:start}
+.nmh .mt,.nstep .mt{font-family:var(--display);font-weight:700;font-size:1.1rem;color:var(--accent);font-variant-numeric:tabular-nums}
+.nmh p{margin:2px 0 0;font-size:.82rem}
+.optchips{display:flex;flex-direction:column;gap:6px}
+.optchips button{appearance:none;font:inherit;font-size:.86rem;text-align:left;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.optchips button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);font-weight:600}
+table.ing td small{display:block;color:var(--muted);font-size:.74rem;line-height:1.3}
+table.ing td:last-child{text-align:right;white-space:nowrap}
+table.ing td.x{font-size:.76rem;color:var(--muted);white-space:normal;text-align:left}
+.nstep{display:grid;grid-template-columns:62px 1fr;gap:8px;padding:10px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:.88rem}
+.nstep.train{background:var(--accent-soft);border-color:transparent}
+.plates{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.plate{padding:10px 8px;align-items:center;text-align:center;gap:4px}.plate svg{width:100%;height:auto}.plate .muted{font-size:.72rem}
+.hand td,.hand th{text-align:center}.hand td:first-child,.hand th:first-child{text-align:left}.hand td small{display:block;color:var(--muted);font-size:.74rem}
+.callout-card{background:var(--accent-soft);border-color:transparent;font-size:.88rem}
+.card ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:5px}
 /* plan */
 .phases{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.8rem}
 .phases span{display:inline-flex;align-items:center;gap:6px}
@@ -747,7 +767,7 @@ function renderGuia(){
     <div class="field"><label for="imp">Pegá una copia para restaurarla</label><textarea id="imp" placeholder='{"done":...}'></textarea></div>
     <div class="row"><button class="btn small" type="button" id="imp-btn" onclick="importData()">Restaurar copia</button></div>
   </div>
-  <p class="muted" style="font-size:.8rem">Plan general armado con tus datos. No reemplaza la evaluación médica ni el criterio de tu kinesiólogo. Versión 2.0.</p>`;
+  <p class="muted" style="font-size:.8rem">Plan general armado con tus datos. No reemplaza la evaluación médica ni el criterio de tu kinesiólogo. Versión 2.1.</p>`;
 }
 function exportData(){ const t=JSON.stringify({done,tests:res}); if(A) A.share(t); else copyText(t); }
 let impArmed=false;
@@ -762,10 +782,17 @@ function importData(){
 }
 
 /* ---------- pestaña NUTRICIÓN ---------- */
+const NDB = {"huevo": ["u", 1, 6.3, 0.4, 5, "Huevo"], "clara": ["u", 1, 3.6, 0.2, 0, "Clara"], "pan": ["u", 1, 3, 13, 1, "Pan integral (rebanada)"], "panHamb": ["u", 1, 7, 34, 3, "Pan de hamburguesa integral"], "palta": ["g", 100, 2, 2, 15, "Palta"], "tomate": ["g", 100, 0.9, 3.5, 0.2, "Tomate"], "naranja": ["u", 1, 1.7, 18, 0.2, "Naranja"], "mandarina": ["u", 1, 0.7, 10, 0.2, "Mandarina"], "leche": ["ml", 100, 3.3, 5, 0.1, "Leche descremada"], "yogur": ["g", 100, 9, 4, 0.4, "Yogur griego natural"], "avena": ["g", 100, 13, 60, 7, "Avena"], "granola": ["g", 100, 9, 64, 15, "Granola"], "banana": ["u", 1, 1.3, 27, 0.4, "Banana"], "frutilla": ["g", 100, 0.7, 6, 0.3, "Frutillas"], "manzana": ["u", 1, 0.4, 22, 0.3, "Manzana verde"], "mani": ["u", 1, 4, 2, 8, "Mantequilla de maní (cda)"], "chia": ["g", 100, 17, 8, 31, "Chía"], "miel": ["u", 1, 0, 16, 0, "Miel (cda)"], "pechuga": ["g", 100, 31, 0, 3.6, "Pechuga de pollo (cocida)"], "muslo": ["g", 100, 26, 0, 8, "Pata muslo sin piel (cocida)"], "cuadril": ["g", 100, 30, 0, 7, "Cuadril (cocido)"], "picada": ["g", 100, 20, 0, 8, "Carne picada de cuadril (cruda)"], "atun": ["u", 1, 31, 0, 1.2, "Atún al natural (lata)"], "lenteja": ["g", 100, 9, 17, 0.4, "Lentejas (cocidas)"], "arroz": ["g", 100, 2.7, 28, 0.3, "Arroz blanco (cocido)"], "arrozInt": ["g", 100, 2.6, 23, 0.9, "Arroz integral (cocido)"], "fideos": ["g", 100, 12, 72, 1.5, "Fideos (crudos)"], "papa": ["g", 100, 2, 17, 0.1, "Papa"], "batata": ["g", 100, 1.6, 18, 0.1, "Batata"], "calabaza": ["g", 100, 1, 6, 0.1, "Calabaza"], "verduras": ["g", 100, 1.5, 6, 0.2, "Verduras"], "ensalada": ["g", 100, 1.3, 3, 0.2, "Ensalada"], "tomateTri": ["g", 100, 1, 5, 0.2, "Tomate triturado"], "aceite": ["u", 1, 0, 0, 10, "Aceite de oliva (cda)"], "portLight": ["g", 100, 25, 1, 13, "Queso port salut light"], "nueces": ["g", 100, 15, 7, 65, "Nueces"], "proteina": ["u", 1, 24, 3, 1.5, "Proteína en polvo (scoop)"], "portComun": ["g", 100, 23, 0, 27, "Queso port salut común"], "mermelada": ["u", 1, 0, 12, 0, "Mermelada (cda)"], "rallado": ["g", 100, 33, 0, 28, "Queso rallado"]};
+const NMEALS = {"desayuno": {"title": "Desayuno", "time": "10:30", "hc": "#b8740f", "goal": "Proteína 35–45 g y la primera carga de hidratos del día.", "types": ["fu", "gy", "de"], "opts": [{"n": "Revuelto con palta y tostadas", "why": "Proteína completa y grasas buenas. Te sostiene hasta el almuerzo.", "it": [["huevo", {"fu": 3, "gy": 3, "de": 3}], ["clara", {"fu": 2, "gy": 2, "de": 2}], ["pan", {"fu": 3, "gy": 3, "de": 2}], ["palta", {"fu": 50, "gy": 50, "de": 50}], ["tomate", {"fu": 100, "gy": 100, "de": 100}], ["leche", {"fu": 250, "gy": 250, "de": 250}, "Café con leche o vaso de leche descremada"], ["naranja", {"fu": 1, "gy": 1, "de": 0}], ["mandarina", {"fu": 0, "gy": 0, "de": 1}]]}, {"n": "Bowl de yogur, avena y frutas", "why": "Rápido y fresco. La avena y la fruta te dan energía de a poco.", "it": [["yogur", {"fu": 250, "gy": 250, "de": 250}], ["avena", {"fu": 30, "gy": 30, "de": 30}], ["granola", {"fu": 30, "gy": 20, "de": 20}], ["banana", {"fu": 1, "gy": 1, "de": 0}], ["frutilla", {"fu": 150, "gy": 150, "de": 150}], ["chia", {"fu": 10, "gy": 10, "de": 10}], ["mani", {"fu": 1, "gy": 1, "de": 2}]]}, {"n": "Avena proteica con banana", "why": "Usa tu proteína en polvo: en 5 minutos tenés 40 g de proteína. Ideal los días de fútbol.", "it": [["avena", {"fu": 60, "gy": 50, "de": 40}], ["leche", {"fu": 300, "gy": 300, "de": 300}, "Cocinás la avena en la leche"], ["proteina", {"fu": 1, "gy": 1, "de": 1}, "Mezclala cuando la avena ya está tibia"], ["banana", {"fu": 1, "gy": 1, "de": 0.5}], ["mani", {"fu": 1, "gy": 1, "de": 2}]]}]}, "almuerzo": {"title": "Almuerzo", "time": "13:00–14:00", "hc": "#16704a", "goal": "La comida más completa: proteína, hidratos según el día y verduras.", "types": ["fu", "gy", "de"], "opts": [{"n": "Pollo, arroz y salteado de verduras", "why": "El clásico del futbolista: fácil de digerir y de preparar de a varias porciones.", "it": [["pechuga", {"fu": 150, "gy": 150, "de": 150}, "Pechuga o pata muslo (cocida)"], ["arroz", {"fu": 300, "gy": 250, "de": 0}], ["arrozInt", {"fu": 0, "gy": 0, "de": 180}], ["verduras", {"fu": 200, "gy": 200, "de": 200}, "Zapallitos, cebolla y zanahoria salteados con soja"], ["aceite", {"fu": 1, "gy": 1, "de": 1}], ["palta", {"fu": 0, "gy": 0, "de": 50}], ["mandarina", {"fu": 1, "gy": 1, "de": 1}]]}, {"n": "Cuadril con papa o batata y ensalada", "why": "Carne roja 2–3 veces por semana: hierro y creatina natural.", "it": [["cuadril", {"fu": 150, "gy": 150, "de": 150}], ["papa", {"fu": 400, "gy": 350, "de": 200}, "Papa o batata al horno"], ["ensalada", {"fu": 150, "gy": 150, "de": 150}, "Lechuga o rúcula, tomate y zanahoria, con limón"], ["aceite", {"fu": 1, "gy": 1, "de": 1}], ["palta", {"fu": 0, "gy": 0, "de": 50}, "Palta en la ensalada"], ["naranja", {"fu": 1, "gy": 1, "de": 0}, "Naranja de postre (la vitamina C ayuda a absorber el hierro)"]]}, {"n": "Ensalada completa de pollo, arroz y palta", "why": "Fresca para el verano y con todo lo que necesitás. Se arma en un táper para el trabajo.", "it": [["pechuga", {"fu": 120, "gy": 120, "de": 120}, "Pollo (o 1 lata de atún + 1 huevo)"], ["arroz", {"fu": 280, "gy": 220, "de": 120}, "Arroz frío (o la misma cantidad de papa o batata hervida)"], ["ensalada", {"fu": 200, "gy": 200, "de": 200}, "Lechuga o rúcula, tomate, zanahoria rallada y cebolla"], ["huevo", {"fu": 1, "gy": 1, "de": 1}, "Huevo duro"], ["palta", {"fu": 50, "gy": 50, "de": 75}], ["aceite", {"fu": 1, "gy": 1, "de": 1}, "Aderezo: aceite, limón, mostaza y aceto"], ["naranja", {"fu": 1, "gy": 1, "de": 0}]]}, {"n": "Fideos con atún y salsa de tomate", "why": "Muchos hidratos: el mejor almuerzo antes de un día de fútbol o partido.", "it": [["fideos", {"fu": 120, "gy": 100, "de": 70}], ["atun", {"fu": 1, "gy": 1, "de": 1}], ["tomateTri", {"fu": 200, "gy": 200, "de": 200}, "Salsa de tomate con cebolla y albahaca"], ["aceite", {"fu": 1, "gy": 1, "de": 2}], ["rallado", {"fu": 15, "gy": 15, "de": 15}]]}], "tip": "Días de descanso: podés cambiar la mitad del arroz o los fideos por 150 g de lentejas o garbanzos cocidos."}, "pre": {"title": "Merienda pre-entreno", "time": "Gym 16:45 · Fútbol 17:00", "hc": "#2d6aa8", "goal": "Hidratos que se digieren rápido, 60–90′ antes. Poca grasa y poca fibra.", "types": ["fu", "gy"], "opts": [{"n": "Tostadas con miel y queso", "why": "Liviano y rápido de preparar en el trabajo.", "it": [["pan", {"fu": 3, "gy": 2, "de": 2}, "Pan integral o blanco (rebanada)"], ["miel", {"fu": 1, "gy": 1, "de": 1}], ["portLight", {"fu": 30, "gy": 30, "de": 30}], ["banana", {"fu": 1, "gy": 1, "de": 1}]]}, {"n": "Yogur con granola y banana", "why": "Suma proteína y se lleva fácil en un táper.", "it": [["yogur", {"fu": 200, "gy": 200, "de": 200}], ["granola", {"fu": 40, "gy": 30, "de": 30}], ["banana", {"fu": 1, "gy": 1, "de": 1}], ["miel", {"fu": 1, "gy": 0, "de": 0}]]}, {"n": "Licuado de banana y avena", "why": "Líquido: el que mejor cae si entrenás con el estómago sensible.", "it": [["leche", {"fu": 350, "gy": 300, "de": 300}], ["banana", {"fu": 1, "gy": 1, "de": 1}], ["avena", {"fu": 30, "gy": 30, "de": 30}], ["miel", {"fu": 1, "gy": 1, "de": 1}]]}], "tip": "Con la merienda tomá 500 ml de agua. Si después del entreno vas a cenar más de 2 horas más tarde, al terminar tomá 1 scoop de proteína en agua con 1 banana."}, "merienda": {"title": "Merienda de descanso", "time": "18:30", "hc": "#78877f", "goal": "Proteína y fruta. Menos hidratos que los días de entrenamiento.", "types": ["de"], "opts": [{"n": "Yogur con frutillas y granola", "why": "Dulce, con proteína y pocos hidratos.", "it": [["yogur", {"fu": 250, "gy": 250, "de": 250}], ["frutilla", {"fu": 200, "gy": 200, "de": 200}], ["granola", {"fu": 25, "gy": 25, "de": 25}]]}, {"n": "Tostadas con huevo y tomate", "why": "Salada y saciante.", "it": [["pan", {"fu": 2, "gy": 2, "de": 2}], ["huevo", {"fu": 2, "gy": 2, "de": 2}], ["clara", {"fu": 1, "gy": 1, "de": 1}], ["tomate", {"fu": 100, "gy": 100, "de": 100}], ["mandarina", {"fu": 1, "gy": 1, "de": 1}]]}, {"n": "Tostada de atún, palta y manzana verde", "why": "Grasas buenas para los días con menos hidratos.", "it": [["pan", {"fu": 1, "gy": 1, "de": 1}], ["atun", {"fu": 0.5, "gy": 0.5, "de": 0.5}], ["palta", {"fu": 40, "gy": 40, "de": 40}], ["tomate", {"fu": 80, "gy": 80, "de": 80}], ["manzana", {"fu": 1, "gy": 1, "de": 1}]]}]}, "cena": {"title": "Cena", "time": "21:00–22:00", "hc": "#6b4fb0", "goal": "Recuperación: proteína 45–55 g e hidratos para el entrenamiento del día siguiente.", "types": ["fu", "gy", "de"], "opts": [{"n": "Pata muslo al horno con batata y calabaza", "why": "Se hace todo junto en una fuente. Rinde para dos días.", "it": [["muslo", {"fu": 180, "gy": 180, "de": 180}], ["batata", {"fu": 350, "gy": 300, "de": 200}], ["calabaza", {"fu": 200, "gy": 200, "de": 200}], ["ensalada", {"fu": 100, "gy": 100, "de": 100}], ["aceite", {"fu": 0.5, "gy": 0.5, "de": 1}], ["nueces", {"fu": 0, "gy": 0, "de": 15}, "Nueces en la ensalada"], ["pan", {"fu": 1, "gy": 0, "de": 0}], ["naranja", {"fu": 1, "gy": 1, "de": 0}], ["frutilla", {"fu": 0, "gy": 0, "de": 150}]]}, {"n": "Hamburguesas caseras de cuadril con papas al horno", "why": "Mejor que las compradas: menos grasa y más proteína.", "it": [["picada", {"fu": 180, "gy": 180, "de": 180}], ["panHamb", {"fu": 1, "gy": 1, "de": 1}], ["papa", {"fu": 250, "gy": 200, "de": 100}, "Papas al horno"], ["ensalada", {"fu": 100, "gy": 100, "de": 100}, "Tomate, lechuga y cebolla"], ["portLight", {"fu": 20, "gy": 20, "de": 20}], ["aceite", {"fu": 0.5, "gy": 0.5, "de": 0.5}], ["palta", {"fu": 0, "gy": 0, "de": 50}, "Palta en la hamburguesa"], ["naranja", {"fu": 1, "gy": 1, "de": 0}]]}, {"n": "Guiso de lentejas con carne y arroz", "why": "Legumbres: proteína, hierro y fibra. Ideal en días de descanso.", "it": [["lenteja", {"fu": 150, "gy": 150, "de": 150}], ["cuadril", {"fu": 120, "gy": 120, "de": 120}, "Cuadril en cubos (cocido)"], ["arroz", {"fu": 200, "gy": 150, "de": 80}], ["verduras", {"fu": 200, "gy": 200, "de": 200}, "Zanahoria, cebolla, calabaza y morrón"], ["aceite", {"fu": 0.5, "gy": 0.5, "de": 1.5}], ["nueces", {"fu": 0, "gy": 0, "de": 15}, "Nueces de postre"], ["mandarina", {"fu": 1, "gy": 1, "de": 0}]]}], "tip": "Los días de descanso llevan menos hidratos y un poco más de grasas buenas (palta, nueces, aceite): por eso cambian esas cantidades."}};
 const NUT={
-  futbol:{name:'Fútbol o partido',days:'Mar · Jue · Sáb',kcal:2600,p:160,c:330,g:70,col:'var(--fu)',por:['6–7','11','4–5']},
-  gym:{name:'Gimnasio',days:'Lun · Mié',kcal:2400,p:160,c:280,g:70,col:'var(--gp)',por:['6–7','9','4–5']},
-  desc:{name:'Descanso',days:'Vie · Dom',kcal:2100,p:160,c:200,g:70,col:'var(--descarga)',por:['6–7','6–7','5']}
+  futbol:{t:'fu',name:'Fútbol o partido',days:'Mar · Jue · Sáb',kcal:2800,p:170,c:360,g:75,col:'var(--fu)'},
+  gym:{t:'gy',name:'Gimnasio',days:'Lun · Mié',kcal:2600,p:170,c:310,g:75,col:'var(--gp)'},
+  desc:{t:'de',name:'Descanso',days:'Vie · Dom',kcal:2300,p:170,c:225,g:80,col:'var(--descarga)'}
+};
+const NTIMES={
+  futbol:[['9:00','Agua 500 ml + mate'],['10:30','desayuno'],['13:30','almuerzo'],['17:00','pre'],['18:30','Fútbol · 500–750 ml de agua por hora',1],['21:15','cena']],
+  gym:[['9:00','Agua 500 ml + mate · creatina 5 g con el desayuno'],['10:30','desayuno'],['13:30','almuerzo'],['16:45','pre'],['18:00','Gimnasio · agua durante',1],['19:45','Solo si cenás después de las 21:30: 1 scoop de proteína en agua + 1 banana',2],['21:00','cena']],
+  desc:[['9:00','Agua 500 ml + mate'],['10:30','desayuno'],['13:30','almuerzo'],['18:30','merienda'],['21:30','cena']]
 };
 function dayType(d){
   const s=allSessions().find(x=>x.date===d);
@@ -774,50 +801,139 @@ function dayType(d){
   const dow=D(d).getDay();
   return (dow===1||dow===3)?'gym':(dow===2||dow===4||dow===6)?'futbol':'desc';
 }
-function meals(t){
-  const arroz={futbol:250,gym:200,desc:150}[t], papa={futbol:300,gym:250,desc:150}[t];
-  const m=[
-    ['07:30','Desayuno','3 huevos · 2 rebanadas de pan integral · 1 fruta · café con leche',33,60,17],
-    ['10:30','Colación','Yogur descremado 170 g · 20 g de frutos secos',19,12,12],
-    ['13:00','Almuerzo',`150 g de pollo o carne magra (cocida) · ${arroz} g de arroz o pasta (cocida) · verduras libres · 1 cda de aceite de oliva`,51,Math.round(arroz*0.28+10),22],
-  ];
-  if(t==='desc') m.push(['16:30','Merienda','Yogur descremado o queso untable light · 1 fruta',15,25,2]);
-  else m.push(['16:30','Merienda pre-entreno','2 rebanadas de pan · 2 cdas de mermelada o miel · 1 banana · 60 g de jamón cocido o queso untable light',16,80,3,'Poca grasa y poca fibra: se digiere rápido.']);
-  if(t==='futbol') m.push(['18:00','Opcional','1 banana o 3 dátiles · café si te cae bien',0,20,0,'Si llegás con hambre.']);
-  if(t!=='desc') m.push(['18:30','Entrenamiento','Agua 500–750 ml por hora. Si dura más de 75′ o hace calor, bebida con sales.',null]);
-  m.push(['20:30',t==='desc'?'Cena':'Cena post-entreno',`150 g de carne o pescado (cocido) · ${papa} g de papa o batata · ensalada · ½ cda de aceite`,45,Math.round(papa*0.2),15]);
-  return m;
+function nMacros(items,t){
+  let P=0,H=0,G=0;
+  items.forEach(it=>{const d=NDB[it[0]];const q=it[1][t]||0;const f=q/d[1];P+=d[2]*f;H+=d[3]*f;G+=d[4]*f;});
+  return {P:Math.round(P),H:Math.round(H),G:Math.round(G),kcal:Math.round((P*4+H*4+G*9)/10)*10};
 }
-let nutSel=null;
+const nQ=(k,q)=>{ if(!q) return null; const u=NDB[k][0]; const n=q===.5?'½':q===1.5?'1½':String(q).replace('.',','); return u==='u'?n:`${n} ${u}`; };
+let nutSel=null, nutSub='menu', nutQuery='';
+let menuPick=store.get('pvc-menu',{});
 function macroBars(n){
   return [['Proteína',n.p,4,'var(--good)'],['Hidratos',n.c,4,'#d98a12'],['Grasas',n.g,9,'var(--gr)']].map(x=>`<div class="mac"><div class="r"><span>${x[0]}</span><b>${x[1]} g</b></div><div class="mb"><i style="width:${Math.min(100,Math.round(x[1]*x[2]/n.kcal*160))}%;background:${x[3]}"></i></div></div>`).join('');
 }
+function mealBlock(key,t,time){
+  const m=NMEALS[key]; const pick=Math.min(menuPick[key]||0,m.opts.length-1); const o=m.opts[pick]; const x=nMacros(o.it,t);
+  const rows=o.it.filter(([k,q])=>q[t]).map(([k,q,lbl])=>`<tr><td>${esc(NDB[k][5])}${lbl?`<small>${esc(lbl)}</small>`:''}</td><td>${nQ(k,q[t])}</td></tr>`).join('');
+  return `<div class="card nmeal"><div class="nmh"><span class="mt">${time}</span><div><b>${esc(m.title)}</b><p class="muted">${esc(m.goal)}</p></div></div>
+    <div class="optchips" role="group" aria-label="Opciones de ${esc(m.title)}">${m.opts.map((op,i)=>`<button type="button" aria-pressed="${i===pick}" onclick="pickMenu('${key}',${i})">${i+1}. ${esc(op.n)}</button>`).join('')}</div>
+    <p class="muted" style="font-size:.84rem">${esc(o.why)}</p>
+    <div class="tbl"><table class="ing"><tbody>${rows}</tbody></table></div>
+    <div class="pp"><span>${x.kcal} kcal</span><span>P ${x.P} g</span><span class="c">H ${x.H} g</span><span class="g">G ${x.G} g</span></div>
+    ${m.tip?`<p class="callout">${esc(m.tip)}</p>`:''}</div>`;
+}
+window.pickMenu=function(k,i){ menuPick[k]=i; store.set('pvc-menu',menuPick); renderNutri(); };
+function nutMenu(){
+  const today=dayType(TODAY); const sel=nutSel||today; const n=NUT[sel]; const t=n.t;
+  const keys=NTIMES[sel].filter(r=>NMEALS[r[1]]).map(r=>r[1]);
+  const tot=keys.reduce((a,k)=>{const m=NMEALS[k];const o=m.opts[Math.min(menuPick[k]||0,m.opts.length-1)];const x=nMacros(o.it,t);return {P:a.P+x.P,H:a.H+x.H,G:a.G+x.G,kcal:a.kcal+x.kcal};},{P:0,H:0,G:0,kcal:0});
+  const timeline=NTIMES[sel].map(([h,w,flag])=>NMEALS[w]?mealBlock(w,t,h):`<div class="nstep${flag===1?' train':''}"><span class="mt">${h}</span><span>${esc(w)}</span></div>`).join('');
+  return `<div class="card"><span class="eyebrow">Hoy · ${esc(fmt(TODAY))}</span><h2>Día de ${NUT[today].name.toLowerCase()}</h2>
+      <div class="kc"><b style="color:${NUT[today].col}">${NUT[today].kcal}</b><span>kcal objetivo</span></div>${macroBars(NUT[today])}</div>
+    <div class="seg" role="group" aria-label="Tipo de día">${Object.entries(NUT).map(([k,v])=>`<button type="button" aria-pressed="${k===sel}" onclick="nutSel='${k}';renderNutri()"><b>${v.name}</b><span>${v.days} · ${v.kcal} kcal</span></button>`).join('')}</div>
+    <div class="card"><span class="eyebrow">Tu menú de un día de ${n.name.toLowerCase()}</span>
+      <p><b>${tot.kcal} kcal</b> · proteína ${tot.P} g · hidratos ${tot.H} g · grasas ${tot.G} g</p>
+      <p class="muted" style="font-size:.82rem">Objetivo: ${n.kcal} kcal · ${n.p} / ${n.c} / ${n.g} g. Elegí la opción que quieras en cada comida: todas cumplen el objetivo. Tu elección queda guardada.</p></div>
+    ${timeline}
+    <p class="muted" style="font-size:.8rem">Cantidades en cocido, salvo los fideos y la carne picada (en crudo). Valores aproximados de referencia: la nutricionista los ajusta.</p>`;
+}
+function eqRow(k,idx,target,note){
+  const d=NDB[k]; const per=d[2+idx]/d[1]; let q=target/per, qs;
+  if(d[0]==='u'){ q=Math.round(q*4)/4; const w=Math.floor(q), f=q-w; qs=((w?w:'')+(f===.25?'¼':f===.5?'½':f===.75?'¾':''))||'1'; }
+  else { q=q>=100?Math.round(q/10)*10:Math.round(q/5)*5; qs=`${q} ${d[0]}`; }
+  const OVR={pan:[2,'2'],naranja:[1.5,'1½–2']};
+  if(OVR[k]&&idx===1){ q=OVR[k][0]; qs=OVR[k][1]; }
+  const unit=(d[5].match(/\((cda|scoop|rebanada|lata)\)/)||[])[1]; if(d[0]==='u'&&unit) qs+=' '+({cda:'cda',scoop:'scoop',rebanada:'rebanadas',lata:'lata'}[unit]);
+  const f=q/d[1];
+  const others=[['proteína',2],['hidratos',3],['grasas',4]].filter(([,i])=>i!==2+idx).map(([n,i])=>[n,Math.round(d[i]*f)]).filter(([,v])=>v>=4);
+  const extra=note||(others.length?'Suma '+others.map(([n,v])=>`${v} g de ${n}`).join(' y '):'—');
+  const name=d[5].replace(/ \((cda|scoop|rebanada|lata)\)/,'');
+  return {name,qs,extra};
+}
+const EQ=[
+  {g:'Proteínas',c:'var(--good)',sub:'cada fila ≈ 25 g de proteína',idx:0,target:25,rows:[['pechuga'],['muslo'],['cuadril'],['atun'],['huevo','4 huevos suman 20 g de grasas; mejor 1 huevo + 5 claras'],['yogur'],['proteina'],['portLight'],['lenteja']]},
+  {g:'Hidratos',c:'#d98a12',sub:'cada fila ≈ 30 g de hidratos',idx:1,target:30,rows:[['arroz'],['arrozInt'],['fideos','Unos 100 g ya cocidos'],['pan'],['papa'],['batata'],['avena'],['granola'],['banana'],['naranja'],['mandarina'],['frutilla'],['miel'],['mermelada']]},
+  {g:'Grasas',c:'var(--gr)',sub:'cada fila ≈ 10 g de grasa',idx:2,target:10,rows:[['aceite'],['palta'],['mani'],['nueces'],['chia'],['huevo'],['portComun']]}
+];
+const SWAP=[['Miel','1 cda de mermelada, ½ banana o 2 dátiles'],['Mantequilla de maní','15 g de nueces, ¼ de palta o 1 cda de aceite'],['Pollo','Cuadril, atún, huevos o 1 scoop de proteína'],['Arroz','Fideos, papa, batata o pan'],['Yogur griego','Yogur común con ½ scoop de proteína, o leche con 1 scoop'],['Port salut light','2 huevos, o ricota o queso cottage'],['Banana antes de entrenar','1½ naranjas o 2 cdas de miel. Evitá la manzana: tiene mucha fibra'],['Granola','Avena con 1 cdita de miel'],['Palta','1 cda de aceite de oliva o 15 g de nueces']];
+function nutEq(){
+  const q=nutQuery.trim().toLowerCase();
+  const tables=EQ.map(grp=>{
+    const rows=grp.rows.map(([k,n])=>eqRow(k,grp.idx,grp.target,n)).filter(r=>!q||r.name.toLowerCase().includes(q));
+    if(!rows.length) return '';
+    return `<div class="card"><div class="row" style="justify-content:space-between"><h3 style="color:${grp.c}">${grp.g}</h3><span class="muted" style="font-size:.78rem">${grp.sub}</span></div>
+      <div class="tbl"><table class="ing"><thead><tr><th>Alimento</th><th>Cantidad</th><th>Además</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.name)}</td><td><b>${esc(r.qs)}</b></td><td class="x">${esc(r.extra)}</td></tr>`).join('')}</tbody></table></div></div>`;
+  }).join('');
+  const sw=SWAP.filter(r=>!q||r[0].toLowerCase().includes(q)||r[1].toLowerCase().includes(q));
+  return `<div class="card callout-card"><b>La regla:</b> cambiá proteína por proteína, hidratos por hidratos y grasa por grasa. Por ejemplo, miel y mantequilla de maní no son equivalentes: la miel es hidrato y el maní es grasa.</div>
+    <div class="field"><label for="eq-q">Buscar un alimento</label><input id="eq-q" type="search" placeholder="Ej.: pollo, miel, arroz" value="${esc(nutQuery)}" oninput="nutQuery=this.value;renderNutriKeepFocus()"></div>
+    ${sw.length?`<div class="card"><h3>Si te falta…</h3><div class="tbl"><table class="ing"><tbody>${sw.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td></tr>`).join('')}</tbody></table></div></div>`:''}
+    ${tables||(!sw.length?'<p class="muted">No encontré ese alimento. Probá con otro nombre.</p>':'')}
+    <p class="muted" style="font-size:.8rem">"Además" es lo que suma de los otros grupos: las lentejas son proteína, pero también traen hidratos. Las verduras son libres; papa, batata y calabaza van con los hidratos.</p>`;
+}
+window.renderNutriKeepFocus=function(){ const el=document.getElementById('eq-q'); const pos=el?el.selectionStart:0; renderNutri(); const n=document.getElementById('eq-q'); if(n){ n.focus(); try{n.setSelectionRange(pos,pos);}catch(e){} } };
+function pieSvg(parts){
+  let a=-Math.PI/2, out=''; const cx=60,cy=60,r=50;
+  parts.forEach(([v,c,lbl])=>{const a2=a+v*2*Math.PI, large=v>.5?1:0;
+    out+=`<path d="M${cx},${cy} L${(cx+r*Math.cos(a)).toFixed(1)},${(cy+r*Math.sin(a)).toFixed(1)} A${r},${r} 0 ${large} 1 ${(cx+r*Math.cos(a2)).toFixed(1)},${(cy+r*Math.sin(a2)).toFixed(1)} Z" fill="${c}" stroke="#fff" stroke-width="2"/>`;
+    const am=(a+a2)/2; out+=`<text x="${(cx+r*.58*Math.cos(am)).toFixed(1)}" y="${(cy+r*.58*Math.sin(am)+3).toFixed(1)}" font-family="sans-serif" font-weight="700" font-size="8.5" fill="#fff" text-anchor="middle">${lbl}</text>`; a=a2;});
+  return `<svg viewBox="0 0 120 120" role="img"><circle cx="60" cy="60" r="56" fill="#fff" stroke="#d5dfd9" stroke-width="3"/>${out}</svg>`;
+}
+function nutPlate(){
+  const V='#3d9a5c',P='#b8382a',H='#d98a12';
+  const plates=[['Descanso','Vie y dom',[[.5,V,'Verduras'],[.25,P,'Proteína'],[.25,H,'Hidratos']],'Mitad verduras. Más grasas buenas.'],
+    ['Gimnasio','Lun y mié',[[1/3,V,'Verduras'],[1/3,P,'Proteína'],[1/3,H,'Hidratos']],'Tercios iguales.'],
+    ['Fútbol','Mar, jue y sáb',[[.25,V,'Verduras'],[.25,P,'Proteína'],[.5,H,'Hidratos']],'Mitad hidratos.']];
+  return `<div class="plates">${plates.map(p=>`<div class="card plate"><b>${p[0]}</b><span class="muted">${p[1]}</span>${pieSvg(p[2])}<span class="muted">${p[3]}</span></div>`).join('')}</div>
+    <div class="card"><h3>Con tu mano</h3><div class="tbl"><table class="hand"><thead><tr><th>Por plato</th><th>Descanso</th><th>Gym</th><th>Fútbol</th></tr></thead><tbody>
+      <tr><td><b>Proteína</b><small>Palma de tu mano</small></td><td>1½ palmas</td><td>1½ palmas</td><td>1½ palmas</td></tr>
+      <tr><td><b>Hidratos</b><small>Puño cerrado</small></td><td>1 puño</td><td>1½–2 puños</td><td>2–2½ puños</td></tr>
+      <tr><td><b>Verduras</b><small>Puño cerrado</small></td><td>2+ puños</td><td>1½ puños</td><td>1 puño</td></tr>
+      <tr><td><b>Grasa</b><small>Pulgar: aceite, palta o nueces</small></td><td>2 pulgares</td><td>1 pulgar</td><td>1 pulgar</td></tr>
+      <tr><td><b>Fruta de postre</b></td><td>Opcional</td><td>1</td><td>1</td></tr></tbody></table></div></div>
+    <div class="card"><h3>Paso a paso</h3><ol>
+      <li><b>Elegí la proteína:</b> pollo, carne, atún, huevos o legumbres. Es la misma todos los días.</li>
+      <li><b>Mirá qué día es</b> y servite los hidratos que corresponden: arroz, fideos, papa, batata o pan.</li>
+      <li><b>Completá con verduras</b> hasta llenar el plato: más los días de descanso.</li>
+      <li><b>Sumá una grasa buena:</b> aceite de oliva, palta o nueces.</li>
+      <li><b>Fruta de postre</b> los días de entrenamiento.</li></ol>
+      <p class="muted" style="font-size:.84rem">Desayuno y merienda siguen la misma idea. Antes de entrenar, menos verduras, grasa y legumbres; después, plato de recuperación con proteína e hidratos.</p></div>
+    <p class="muted" style="font-size:.8rem">Adaptado del Athlete’s Plate (Comité Olímpico de EE. UU. y Universidad de Colorado).</p>`;
+}
+function nutMatch(){
+  const rows=[['Noche antes','Cena con más hidratos: fideos con atún o pollo con arroz, porciones de día de fútbol.'],['−3 h','Comida principal baja en grasa y fibra: 120 g de fideos o 300 g de arroz + 150 g de pollo. Fruta de postre.'],['−90′','2 rebanadas de pan con miel + 1 banana, o el licuado. 500 ml de agua.'],['−60′','Opcional: cafeína, 3 mg por kg (unos 240 mg = 2 cafés). Probala antes en un entrenamiento.'],['Partido','Agua en cada pausa. Con calor, bebida deportiva. En el entretiempo, ½ banana o 2 dátiles.',1],['0–60′','500 ml de leche chocolatada, o 1 scoop de proteína + 1 banana. Agua hasta orinar claro.'],['Cena','La de recuperación, con porciones de día de fútbol.']];
+  return `<div class="card"><h3>Día de partido</h3><div class="stack">${rows.map(r=>`<div class="nstep${r[2]?' train':''}"><span class="mt">${r[0]}</span><span>${r[1]}</span></div>`).join('')}</div></div>
+    <div class="card"><h3>Agua</h3><ul>
+      <li><b>Base:</b> unos 3 L por día, más lo que transpirás.</li>
+      <li><b>2–3 h antes de entrenar:</b> 500 ml. <b>Durante:</b> 500–750 ml por hora, con sales si hace mucho calor.</li>
+      <li><b>Después:</b> pesate antes y después; por cada kg perdido, tomá 1,25–1,5 L.</li>
+      <li><b>Control:</b> orina amarillo claro.</li>
+      <li><b>Mate:</b> sí, a la mañana. Después de las 17:30, nada de cafeína.</li></ul></div>`;
+}
+function nutShop(){
+  return `<div class="card"><h3>Mejor así</h3><ul>
+      <li><b>Yogur:</b> griego o proteico natural, con el triple de proteína que el común.</li>
+      <li><b>Granola:</b> sin azúcar agregada, mezclada con avena.</li>
+      <li><b>Port salut:</b> el light.</li>
+      <li><b>Carne:</b> el cuadril es más magro que el roast beef. También peceto, nalga o bola de lomo.</li>
+      <li><b>Arroz:</b> blanco cerca del entrenamiento e integral en días de descanso.</li></ul></div>
+    <div class="card"><h3>Sumá</h3><ul><li>Avena, leche descremada y miel.</li><li>Pescado 2 veces por semana: merluza, salmón, caballa o sardinas.</li><li>Mantequilla de maní y nueces.</li><li>Espinaca, brócoli y morrón.</li></ul></div>
+    <div class="card"><h3>Ojo con</h3><ul><li><b>Atún:</b> hasta 2–3 latas por semana.</li><li><b>Legumbres:</b> nunca antes de entrenar.</li><li><b>Papa, batata y calabaza</b> cuentan como hidratos.</li><li><b>Alcohol:</b> nunca la noche de un entrenamiento.</li></ul></div>
+    <div class="card"><h3>Suplementos</h3><ul>
+      <li><b>Creatina:</b> seguí con tus 5 g por día, también los días de descanso, con una comida.</li>
+      <li><b>Proteína en polvo:</b> comodín. 1 scoop (unos 24 g de proteína) equivale a 80 g de pollo. En la avena, el licuado o al terminar de entrenar si cenás tarde.</li>
+      <li><b>Cafeína:</b> solo para partidos y tests, 3 mg por kg 60′ antes.</li>
+      <li><b>Vitamina D y omega 3:</b> solo si te lo indican.</li></ul></div>
+    <div class="card"><h3>Cómo sabés si funciona</h3><ul>
+      <li>Peso: promedio de 3 mañanas por semana. Objetivo: 80–82 kg.</li>
+      <li>Cintura a la altura del ombligo cada 2 semanas: tiene que bajar 2–3 cm hasta febrero.</li>
+      <li>Si bajás más de 0,5 kg por semana o te falta energía, sumá 40 g de hidratos por día. Si suben el peso y la cintura, sacá 40 g de hidratos en la cena de los días de descanso.</li></ul></div>`;
+}
 function renderNutri(){
   const el=document.getElementById('tab-nutri');
-  const today=dayType(TODAY); const sel=nutSel||today; const n=NUT[sel];
-  const ms=meals(sel);
-  const tot=ms.reduce((a,x)=>x[3]==null?a:[a[0]+x[3],a[1]+x[4],a[2]+x[5]],[0,0,0]);
-  el.innerHTML=`
-  <div class="card"><span class="eyebrow">Hoy · ${esc(fmt(TODAY))}</span><h2>Día de ${NUT[today].name.toLowerCase()}</h2>
-    <div class="kc"><b style="color:${NUT[today].col}">${NUT[today].kcal}</b><span>kcal</span></div>${macroBars(NUT[today])}</div>
-  <div class="seg" role="group" aria-label="Tipo de día">${Object.entries(NUT).map(([k,v])=>`<button type="button" aria-pressed="${k===sel}" onclick="nutSel='${k}';renderNutri()"><b>${v.name}</b><span>${v.days} · ${v.kcal} kcal</span></button>`).join('')}</div>
-  <div class="card"><span class="eyebrow">Comidas de un día de ${n.name.toLowerCase()}</span>
-    <div class="stack">${ms.map(x=>`<div class="meal${x[3]==null?' train':''}"><span class="mt">${x[0]}</span><div><b>${x[1]}</b><p>${esc(x[2])}</p>${x[3]!=null?`<div class="pp"><span>P ${x[3]} g</span><span class="c">H ${x[4]} g</span><span class="g">G ${x[5]} g</span></div>`:''}${x[6]?`<p class="muted" style="font-size:.8rem">${esc(x[6])}</p>`:''}</div></div>`).join('')}</div>
-    <p class="muted" style="font-size:.82rem">Total aproximado: proteína ${tot[0]} g · hidratos ${tot[1]+10} g (con verduras) · grasas ${tot[2]} g. Objetivo: ${n.p} / ${n.c} / ${n.g} g.</p></div>
-  <div class="card"><span class="eyebrow">Porciones por día</span>
-    <div class="tbl"><table><thead><tr><th></th><th>Proteína</th><th>Hidratos</th><th>Grasa</th></tr></thead><tbody>${Object.values(NUT).map(v=>`<tr><td><b>${v.name}</b></td><td>${v.por[0]}</td><td>${v.por[1]}</td><td>${v.por[2]}</td></tr>`).join('')}</tbody></table></div>
-    <details class="tech"><summary>A qué equivale cada porción</summary><div style="padding:0 10px 10px">
-      <h5>1 de proteína · 25 g</h5><ul><li>100 g de pollo, carne o pescado cocido</li><li>1 lata de atún al natural</li><li>1 huevo + 4 claras</li><li>200 g de yogur griego o queso descremado</li><li>1 medida de proteína en polvo</li></ul>
-      <h5>1 de hidratos · 30 g</h5><ul><li>2 rebanadas de pan</li><li>100 g de arroz o pasta cocidos</li><li>1 papa mediana (150 g)</li><li>40 g de avena</li><li>1 banana grande o 2 frutas chicas</li></ul>
-      <h5>1 de grasa · 10 g</h5><ul><li>1 cda de aceite de oliva</li><li>¼ de palta</li><li>15 g de frutos secos</li><li>2 huevos enteros (y suman proteína)</li></ul>
-      <h5>El plato</h5><ul><li>Mitad verduras, un cuarto proteína y un cuarto hidratos.</li><li>Días de fútbol: un tercio de hidratos.</li></ul></div></details></div>
-  <div class="card"><span class="eyebrow">Para tener en cuenta</span><ul>
-    <li><b>Promedio:</b> unas 2400 kcal por día contra un gasto estimado de 2750. Alcanza para bajar 0,3–0,5 kg de grasa por semana sin perder fuerza.</li>
-    <li>Pesate 2 veces por semana en ayunas y mirá el promedio. Si bajás más de 0,7 kg por semana o te falta energía, sumá 30–50 g de hidratos en la merienda.</li>
-    <li><b>Agua:</b> 3 L por día, más 0,5–0,75 L por hora de entrenamiento.</li>
-    <li><b>En el trabajo:</b> levantate 2′ cada hora y apuntá a 8000 pasos.</li>
-    <li><b>Café:</b> hasta las 17:30. <b>Creatina:</b> 3–5 g por día, consultalo con la nutricionista.</li></ul>
-    <p class="muted" style="font-size:.8rem">Valores estimados de referencia. La nutricionista los ajusta.</p></div>`;
+  const subs=[['menu','Menú'],['eq','Equivalencias'],['plato','Plato'],['partido','Partido'],['super','Súper']];
+  const body={menu:nutMenu,eq:nutEq,plato:nutPlate,partido:nutMatch,super:nutShop}[nutSub]();
+  el.innerHTML=`<div class="subnav" role="tablist">${subs.map(([k,l])=>`<button type="button" role="tab" aria-selected="${k===nutSub}" onclick="nutSub='${k}';renderNutri();window.scrollTo(0,0)">${l}</button>`).join('')}</div>${body}`;
 }
 
 /* ---------- navegación ---------- */
