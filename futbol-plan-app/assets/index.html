@@ -269,6 +269,8 @@ let res = store.get('pvc-tests',{});
 /* La versión 1.1 guardaba pesos de mancuernas: se descartan porque ahora el test es con barra. */
 Object.values(res).forEach(r=>{ if(r && 'rdl' in r){ delete r.rdl; delete r.sq; delete r.bench; } });
 store.set('pvc-tests',res);
+/* v2.2: pesos reales de la primera sesión (sentadilla 80 kg en Smith × 8 con RIR 2–3, rumano 60 kg × 8). */
+if(!store.get('pvc-mig22',false)){ const r1=res.t1; if(r1&&r1.sq===60&&r1.dl===50){ r1.sq=82.5; r1.dl=75; store.set('pvc-tests',res); } store.set('pvc-mig22',true); }
 let selWeek = null;
 let openForm = null;
 
@@ -282,7 +284,7 @@ function fieldDone(id){ const r=res[id]; return !!(r && r.t2000); }
 function hasResults(id){ const r=res[id]; return !!(r && (r.t2000||r.sprint30||r.cmj||r.sq||r.dl||r.bench)); }
 
 /* ---------- sesiones ---------- */
-const UP='2do piso', DOWN='Musculación';
+const UP='2do piso', DOWN='Musculación', P1='1er piso', PB='Planta baja';
 const R='rod', E='evo';
 const MOV=['Movilidad de cadera y tobillo','3 series: 20 de cadera + 10 de tobillo por pierna','Apenas llegás. Te saca la rigidez de estar sentado 8 horas.',null,R];
 const APR=['Aprieto de cuádriceps + elevación de pierna','2 × 10 por pierna · tobillera 6 kg','Apretá el cuádriceps 2″ antes de subir la pierna.',null,R];
@@ -346,26 +348,26 @@ function sessionFor(key, w){
     if(TP) return {title:'Piernas: potencia corta',place:'Gimnasio',dur:'45′',blocks:[
       {at:UP,h:'Movilidad y rodilla',items:[MOV,ISO_S]},
       {at:UP,h:'Potencia',items:[['Salto al step alto','3 × 3','Pausa completa.'],['Pogos','2 × 10','Saltitos de tobillo, contacto corto.']]},
-      {at:DOWN,h:'Fuerza',items:[['Sentadilla con barra','2 × 3','RIR 3: pesado pero sobrado.',['sq',1.08]],ISO_C]}],
+      {at:P1,h:'Fuerza',items:[['Sentadilla','2 × 3','RIR 3: pesado pero sobrado. Smith o barra, la misma de siempre.',['sq',1.08]]]},{at:PB,h:'Rodilla',items:[ISO_C]}],
       callout:'Hacé menos de lo que te pide el cuerpo. Esta semana el objetivo es llegar fresco.'};
     const plyo={
-      base:[['Salto vertical y aterrizaje clavado','3 × 5','Caé y quedate quieto 2″, rodillas alineadas, sin ruido.'],['Saltito lateral sobre una línea','2 × 6 por lado','Aterrizaje estable.']],
+      base:w.n===1?[['Salto vertical y aterrizaje clavado','3 × 5','Caé y quedate quieto 2″, rodillas alineadas, sin ruido.'],['Saltito lateral sobre una línea','2 × 6 por lado','Aterrizaje estable.']]:[['Salto vertical a una pierna y aterrizaje clavado',w.n===4?'2 × 4 por pierna':'3 × 4 por pierna','Bajada corta y rápida, sin pausa abajo, con los brazos atrás y después arriba con fuerza. Caé en la misma pierna y quedate quieto 2″.'],['Saltito lateral a una pierna sobre una línea',w.n===4?'2 × 5 por lado':'3 × 6 por lado','No es rebote: caé, frená 2″ y recién ahí saltá de vuelta. La rodilla no se va hacia adentro.']],
       desarrollo:[['Salto al step alto','4 × 3','Step con todos los elevadores. Bajá caminando. Pausa 90″.'],['Skater (salto de patinador)','3 × 5 por lado','Aterrizá clavado en una pierna 1″.']],
       especifico:[['Sentadilla con salto con saco','4 × 4','Saco de 10–15 kg sobre los hombros. Máxima altura.'],['Saltos en zancada alternos','3 × 6','Cambiás de pierna en el aire.'],['Pogos','3 × 15','Saltitos de tobillo, contacto corto con el piso.']]}[P];
     const sq={base:['3 × 8','Hasta las barras de seguridad, apenas arriba de paralelo. RIR 3.',.9],desarrollo:['4 × 6','Hasta paralelo si la rodilla está en verde. RIR 2.',1.05],especifico:['3 × 4','Bajá controlado y subí lo más rápido posible. RIR 2.',1.1]}[P];
-    const dl={base:['a. Peso muerto rumano con barra','3 × 8','Barra pegada a las piernas, espalda neutra. Alternás con b.',.8],desarrollo:['a. Peso muerto convencional','3 × 5','RIR 2. Espalda neutra. Alternás con b.',1.08],especifico:['a. Peso muerto convencional','3 × 4','Subí lo más rápido posible. Alternás con b.',1.1]}[P];
+    const dl={base:['a. Peso muerto rumano con barra','3 × 8','Bajá solo hasta apenas debajo de la rodilla, con las rodillas casi fijas y la cadera atrás. Mirada al piso, 2 m adelante. Alternás con b.',.8],desarrollo:['a. Peso muerto convencional','3 × 5','RIR 2. Espalda neutra. Alternás con b.',1.08],especifico:['a. Peso muerto convencional','3 × 4','Subí lo más rápido posible. Alternás con b.',1.1]}[P];
     const pull={base:['b. Dominadas asistidas o jalón','3 × 6–8'],desarrollo:['b. Dominadas','3 × máximo'],especifico:['b. Dominadas con lastre','3 × 5']}[P];
     return {title:'Piernas: fuerza y potencia',place:'Gimnasio',dur:{base:'70′',desarrollo:'80′',especifico:'75′'}[P],blocks:[
       {at:UP,h:'Movilidad y rodilla',items:[MOV,APR,ISO_S]},
       {at:UP,h:'Pliometría',items:plyo},
-      {at:DOWN,h:'Fuerza',items:[['Sentadilla con barra',sq[0],sq[1],['sq',sq[2]]],ISO_C,CAM,[dl[0],dl[1],dl[2],['dl',dl[3]]],[pull[0],pull[1],'']]}],
+      {at:P1,h:'Fuerza con barra',items:[['Sentadilla',sq[0],sq[1]+' En Smith o con barra libre: usá siempre la misma para poder comparar.',['sq',sq[2]]],[dl[0].replace('a. ',''),dl[1],dl[2].replace(' Alternás con b.','')+' Descansá 2′ entre series.',['dl',dl[3]]]]},{at:PB,h:'Rodilla y tirón',items:[ISO_C,CAM,[pull[0].replace('b. ',''),pull[1],'']]}],
       callout:wkNote(w)};
   }
 
   if(key==='C'){
     if(TP) return {title:'Rodilla y activación',place:'Gimnasio',dur:'40′',blocks:[
       {at:UP,h:'Movilidad y potencia',items:[MOV,APR,['Lanzamiento de pecho con balón medicinal','3 × 4','Balón de 6 kg contra la pared.']]},
-      {at:DOWN,h:'Rodilla y fuerza',items:[TIB,ISO_C,['Press de banco con barra','2 × 5','Rápido y sobrado.',['bench',1.0]]]}],
+      {at:PB,h:'Rodilla y fuerza',items:[TIB,ISO_C,['Press de banco con barra','2 × 5','Rápido y sobrado.',['bench',1.0]]]}],
       callout:'Corta y liviana: tenés que salir con ganas.'};
     const balls={
       base:[['Lanzamiento de pecho con balón medicinal','3 × 5','Balón de 5 kg contra la pared, lo más fuerte posible.']],
@@ -376,10 +378,10 @@ function sessionFor(key, w){
       especifico:['Subida explosiva al step con balón','3 × 4 por pierna','Balón de 6 kg contra el pecho. Lo más rápido posible.',null,E]}[P];
     const nord={base:w.n===1?'2 × 3':'3 × 4',desarrollo:'3 × 5',especifico:'2 × 5'}[P];
     const cop={base:'3 × 15–20″ por lado · corto',desarrollo:'3 × 20″ por lado · largo',especifico:'2 × 20″ por lado · largo'}[P];
-    const bul={base:['Búlgara con mancuernas','3 × 8 · 7,5 kg por mano','Cuando te sobre, subí a 10 kg.',null,R],
-      desarrollo:['Búlgara con mancuernas','3 × 6 · 12,5 kg por mano','Más pesada. RIR 2.',null,E],
-      especifico:['Búlgara con mancuernas','3 × 5 · 15 kg por mano','Pesada y subiendo rápido.',null,E]}[P];
-    const ht={base:['Hip thrust a una pierna','3 × 10 · 25 kg','Espalda en el banco.',null,R],
+    const bul={base:['Búlgara (en máquina o con mancuernas)','3 × 8 · 7,5 kg por mano','Cuando te sobre, subí a 10 kg.',null,R],
+      desarrollo:['Búlgara (en máquina o con mancuernas)','3 × 6 · 12,5 kg por mano','Más pesada. RIR 2.',null,E],
+      especifico:['Búlgara (en máquina o con mancuernas)','3 × 5 · 15 kg por mano','Pesada y subiendo rápido.',null,E]}[P];
+    const ht={base:['Hip thrust a una pierna','3 × 10 · 25 kg','En la máquina del 1er piso.',null,R],
       desarrollo:['Hip thrust a una pierna explosivo','3 × 6 · 30 kg','Subí explosivo, bajá en 2″.',null,E],
       especifico:['Hip thrust a una pierna explosivo','3 × 5 · 30 kg','Lo más rápido posible.',null,E]}[P];
     const bench={base:['3 × 8',.95],desarrollo:['4 × 6',1.05],especifico:['3 × 5',1.08]}[P];
@@ -389,7 +391,7 @@ function sessionFor(key, w){
     if(P!=='especifico') core.push(['c. Isometría de cuello','2 × 10″ en 4 direcciones','Para cabecear firme.']);
     return {title:'Rodilla, tren superior y core',place:'Gimnasio',dur:'80–85′',blocks:[
       {at:UP,h:'Movilidad, potencia y core',items:[MOV,APR,...balls,step,['Nórdico en la espaldera',nord,'Talones bajo el barrote más bajo. Bajá lo más lento posible.'],...core]},
-      {at:DOWN,h:'Rodilla y fuerza',items:[TIB,ISO_C,bul,ht,['a. Press de banco con barra',bench[0],'Con seguridades o alguien que te asista. Alternás con b.',['bench',bench[1]]],['b. Remo a una mano (banco o polea)',row,''],extra]}],
+      {at:P1,h:'Piernas en máquina',items:[bul,ht]},{at:PB,h:'Rodilla y tren superior',items:[TIB,ISO_C,['a. Press de banco con barra',bench[0],'Con seguridades o alguien que te asista. Alternás con b.',['bench',bench[1]]],['b. Remo a una mano (banco o polea)',row,''],extra]}],
       callout:wkNote(w)};
   }
   return {title:'Sesión',place:'',dur:'',blocks:[]};
@@ -431,15 +433,15 @@ const STICKP={t:30,legs:[{th:60,sh:-25},{th:60,sh:-25}],arms:[{ua:70,fa:85},{ua:
 const TECH={
   salto:()=>({view:'Vista de costado',
     panels:[[tground()+tfig(LOADP).svg,'Cargá: cadera y brazos atrás'],[tground()+tfig(AIRP).svg+tarrow(98,60,98,30,TACC),'Saltá: estirá todo, brazos arriba'],[tground()+tfig(STICKP).svg+ttag(60,-6,'QUIETO 2″'),'Caé suave y quedate quieto']],
-    steps:['Pies al ancho de la cadera.','Bajá rápido a un cuarto de sentadilla llevando los brazos atrás y saltá lo más alto que puedas.','Caé con los dos pies a la vez: primero la parte de adelante del pie y después el talón.','Absorbé flexionando cadera y rodillas, con las rodillas alineadas con los pies.','Quedate quieto 2 segundos antes del próximo salto.'],
-    errors:['Rodillas que se van hacia adentro al caer.','Caer con las piernas rígidas o haciendo ruido.','Caer en sentadilla profunda.'],
+    steps:['Pies al ancho de la cadera.','Bajá rápido y corto, a un cuarto de sentadilla, llevando los brazos atrás. Sin pausa, saltá tirando los brazos hacia arriba.','Caé con los dos pies a la vez: primero la parte de adelante del pie y después el talón.','Absorbé flexionando cadera y rodillas, con las rodillas alineadas con los pies.','Quedate quieto 2 segundos antes del próximo salto.'],
+    errors:['Quedarte abajo antes de saltar: la bajada y la subida van seguidas.','Brazos quietos en el pecho: tienen que ir atrás y después arriba.','Rodillas que se van hacia adentro al caer.','Caer con las piernas rígidas o haciendo ruido.'],
     links:[['STACK: cómo clavar el aterrizaje','https://www.stack.com/?p=296210']]}),
   lateral:()=>{const F=(x)=>tfig({front:true,x,t:0,legs:[{th:-24,sh:10,fa:-90},{th:24,sh:-10,fa:90}],arms:[{ua:-30,fa:-15},{ua:30,fa:15}]});
     const ln=`<rect x="57" y="${TG-1}" width="6" height="4" fill="${TWOOD}"/>${ttag(60,TG+9,'LÍNEA',TWOOD)}`;
     const b=tfig({front:true,x:60,air:14,t:0,legs:[{th:-18,sh:12,fa:-120},{th:18,sh:-12,fa:120}],arms:[{ua:-35,fa:-20},{ua:35,fa:20}]});
     return {view:'Vista de frente',panels:[[tground()+ln+F(36).svg,'Al costado de la línea'],[tground()+ln+b.svg+tarrow(40,-6,80,-6,TACC),'Saltá de costado, bajo'],[tground()+ln+F(84).svg+ttag(84,-6,'QUIETO 2″'),'Caé del otro lado y frená']],
     steps:['Usá una línea del piso: una unión del piso de goma o una cinta.','Pies a la altura de la cadera y rodillas un poco flexionadas, al costado de la línea.','Saltá de costado apenas lo justo para pasar la línea.','Caé en la parte de adelante de los pies, con las rodillas flexionadas y alineadas con los pies.','Frená 2 segundos y saltá de vuelta. Cuando te salga firme, hacelo en una pierna.'],
-    errors:['Rodilla que se va hacia adentro.','Tronco que se inclina hacia el costado.','Saltar alto: acá importa frenar.'],
+    errors:['Rebotar seguido: cada salto termina quieto.','Rodilla que se va hacia adentro.','Tronco que se inclina hacia el costado.'],
     links:[['ExRx: Lateral Line Hop','https://exrx.net/Plyometrics/LateralLineHop']]};},
   nordico:()=>{const knee=[46,TG-3];
     const k=(a,arms)=>{const hip=tadd(knee,[Math.sin(a*Math.PI/180),-Math.cos(a*Math.PI/180)],TL.th);return tfig({hip,t:a,legs:[{th:-a,sh:-90,fa:0}],arms});};
@@ -478,7 +480,7 @@ const TECH={
       [mk({x:40,t:54,lift:-dy,legs:[{th:85,sh:-18},{th:85,sh:-18}],arms:[{ua:-10,fa:-10}]}),'<b>Convencional:</b> barra en el piso'],[mk({x:50,t:0,legs:[{th:0,sh:0},{th:0,sh:0}],arms:[{ua:0,fa:0}]}),'<b>Convencional:</b> empujá el piso hasta quedar de pie']],
     extra:`<table><thead><tr><th></th><th>Rumano</th><th>Convencional</th></tr></thead><tbody><tr><td><b>Empieza</b></td><td>De pie</td><td>Barra en el piso</td></tr><tr><td><b>Rodillas</b></td><td>Casi quietas</td><td>Se flexionan y se estiran</td></tr><tr><td><b>Hasta dónde</b></td><td>Abajo de la rodilla</td><td>Al piso cada vez</td></tr><tr><td><b>Trabaja más</b></td><td>Isquios y glúteos</td><td>Glúteos, cuádriceps y espalda</td></tr><tr><td><b>Peso</b></td><td>Menos</td><td>Más</td></tr></tbody></table>`,
     steps:['<b>En los dos:</b> espalda neutra, abdomen firme y barra pegada al cuerpo todo el recorrido.','<b>Rumano:</b> desde de pie, mandá la cadera atrás con las rodillas apenas flexionadas. Bajá la barra rozando los muslos hasta que tiren los isquios y volvé llevando la cadera adelante.','<b>Convencional:</b> barra sobre el medio del pie. Agarrala con la cadera más alta que las rodillas, empujá el piso con las piernas y, cuando la barra pase la rodilla, llevá la cadera adelante hasta quedar derecho.','Bajá controlado por el mismo camino.'],
-    errors:['Redondear la espalda.','Barra lejos del cuerpo.','En el rumano, doblar mucho las rodillas.','En el convencional, que la cadera suba primero.'],
+    errors:['Redondear la espalda.','Barra lejos del cuerpo.','En el rumano, bajar hasta el piso o doblar mucho las rodillas: cortá apenas debajo de la rodilla.','Levantar la cabeza para mirar al frente: la mirada va al piso, 2 m adelante.','En el convencional, que la cadera suba primero.'],
     links:[['Estudio que compara los dos (PMC)','https://pmc.ncbi.nlm.nih.gov/articles/PMC6323186/'],['Powerlifting Technique: deadlift vs RDL','https://powerliftingtechnique.com/deadlift-vs-romanian-deadlift/']]};},
   pushpress:()=>{const db=f=>f.arms.map((a,i)=>`<rect x="${a.ha[0]-7}" y="${a.ha[1]-3}" width="14" height="6" rx="2" fill="${i?TFAR:TIRON}"/>`).join('');
     const P=[{t:0,legs:[{th:0,sh:0},{th:0,sh:0}],arms:[{ua:35,fa:185},{ua:30,fa:180}]},{t:2,legs:[{th:35,sh:-30},{th:35,sh:-30}],arms:[{ua:35,fa:185},{ua:30,fa:180}]},{t:0,lift:4,legs:[{th:0,sh:0,fa:135},{th:0,sh:0,fa:135}],arms:[{ua:120,fa:175},{ua:115,fa:170}]},{t:0,legs:[{th:0,sh:0},{th:0,sh:0}],arms:[{ua:178,fa:180},{ua:176,fa:178}]}].map(tfig);
@@ -495,7 +497,7 @@ const TECH={
 };
 function techKey(name){
   const n=name.toLowerCase();
-  if(n.includes('salto vertical y aterrizaje')) return 'salto';
+  if(n.includes('salto vertical')&&n.includes('aterrizaje')) return 'salto';
   if(n.includes('saltito lateral')) return 'lateral';
   if(n.includes('nórdico')) return 'nordico';
   if(n.includes('isometría de cuello')) return 'cuello';
@@ -746,8 +748,9 @@ function renderGuia(){
     <h3>Campo · 12–15′</h3><ul><li>5′ de trote suave.</li><li>20 m de cada uno: balanceo de piernas, zancada con rotación, sentadilla lateral, skipping, talones, carioca, lateral y de espaldas.</li><li>3 progresivos de 40 m al 60, 75 y 90%.</li><li>Al final: 5′ caminando y estiramiento suave.</li></ul></div>
   <div class="card"><h2>Cómo moverte en el gimnasio</h2><ul>
     <li><b>2do piso:</b> movilidad, rutina de rodilla con tobillera, saltos, lanzamientos con balón, step, nórdico en la espaldera y todo lo que va en colchoneta.</li>
-    <li><b>Musculación (planta baja o 1er piso):</b> barra, camilla de cuádriceps, banco, mancuernas, polea y dominadas.</li>
-    <li><b>Orden en los dos días:</b> empezás arriba y después bajás. Una sola subida y una sola bajada.</li>
+    <li><b>1er piso:</b> sentadilla (Smith o barra) y peso muerto, búlgara y hip thrust en máquina.</li>
+    <li><b>Planta baja:</b> camilla de cuádriceps, press de banco, dominadas asistidas y remo.</li>
+    <li><b>Orden en los dos días:</b> 2do piso → 1er piso → planta baja. Siempre bajando.</li>
     <li><b>Etiquetas:</b> "Tu rutina de rodilla" es igual a lo que hacés con el kinesiólogo; "De tu rutina, más explosivo" es un ejercicio tuyo con más peso o velocidad.</li></ul></div>
   <div class="card"><h2>Cómo cargar</h2><ul>
     <li><b>RIR</b> son las repeticiones que te quedan en reserva. RIR 2: podías hacer 2 más bien hechas. Diciembre con RIR 3, enero con RIR 1–2. Nunca al fallo.</li>
@@ -767,7 +770,7 @@ function renderGuia(){
     <div class="field"><label for="imp">Pegá una copia para restaurarla</label><textarea id="imp" placeholder='{"done":...}'></textarea></div>
     <div class="row"><button class="btn small" type="button" id="imp-btn" onclick="importData()">Restaurar copia</button></div>
   </div>
-  <p class="muted" style="font-size:.8rem">Plan general armado con tus datos. No reemplaza la evaluación médica ni el criterio de tu kinesiólogo. Versión 2.1.</p>`;
+  <p class="muted" style="font-size:.8rem">Plan general armado con tus datos. No reemplaza la evaluación médica ni el criterio de tu kinesiólogo. Versión 2.2.</p>`;
 }
 function exportData(){ const t=JSON.stringify({done,tests:res}); if(A) A.share(t); else copyText(t); }
 let impArmed=false;
