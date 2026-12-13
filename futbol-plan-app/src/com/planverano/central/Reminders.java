@@ -22,7 +22,7 @@ final class Reminders {
     static final String PREFS = "plan";
 
     // id, fecha y hora local, título, texto, pestaña a abrir, test que debe estar cargado para omitirlo (o null)
-    static final String[][] EVENTS = {
+    static final String[][] BASE = {
         {"1", "2026-12-08 20:00", "Mañana arranca el plan",
             "Miércoles 9: primer gimnasio (piernas, versión técnica). Jueves 10: primer fútbol. Sábado 12: test.", "hoy", null},
         {"2", "2026-12-10 20:00", "Test en 2 días (sábado 12)",
@@ -55,6 +55,39 @@ final class Reminders {
         {"14", "2027-02-12 20:00", "Mañana arranca la pretemporada",
             "Hoy descanso. Dormí bien y llegá con ganas.", "hoy", null},
     };
+
+    // Entrenamientos de fútbol del lugar (18:30). Hay que anotarse el día anterior: aviso 24 h antes.
+    static final String[] FUTBOL = {
+        "2026-12-17", "2026-12-22", "2026-12-24", "2026-12-29", "2026-12-31",
+        "2027-01-05", "2027-01-07", "2027-01-12", "2027-01-14", "2027-01-19", "2027-01-21",
+        "2027-01-26", "2027-01-28", "2027-02-02", "2027-02-04", "2027-02-09",
+    };
+    static final String[] DIAS = {"domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"};
+
+    static final String[][] EVENTS = build();
+
+    private static String[][] build() {
+        java.util.ArrayList<String[]> out = new java.util.ArrayList<String[]>();
+        for (String[] e : BASE) out.add(e);
+        SimpleDateFormat f = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+        for (int k = 0; k < FUTBOL.length; k++) {
+            try {
+                java.util.Calendar cal = java.util.Calendar.getInstance();
+                cal.setTime(f.parse(FUTBOL[k]));
+                String dia = DIAS[cal.get(java.util.Calendar.DAY_OF_WEEK) - 1] + " " + cal.get(java.util.Calendar.DAY_OF_MONTH);
+                cal.add(java.util.Calendar.DAY_OF_MONTH, -1);
+                String fecha = f.format(cal.getTime()) + " 18:30";
+                boolean fiesta = FUTBOL[k].endsWith("-12-24") || FUTBOL[k].endsWith("-12-31");
+                String texto = fiesta
+                    ? "Mañana (" + dia + ") hay fútbol. Anotate hoy y confirmá el horario."
+                    : "Mañana (" + dia + ") a las 18:30 hay fútbol. Anotate hoy.";
+                out.add(new String[] {String.valueOf(100 + k), fecha, "Anotate para el fútbol de mañana", texto, "hoy", null});
+            } catch (ParseException e) {
+                // fecha mal escrita: se omite
+            }
+        }
+        return out.toArray(new String[0][]);
+    }
 
     private Reminders() {}
 

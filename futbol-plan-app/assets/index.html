@@ -276,6 +276,8 @@ nav.tabs{background:rgba(22,22,22,.92);-webkit-backdrop-filter:blur(14px);backdr
 .wday .d{font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .wday .n{font-family:var(--dots);font-size:1.05rem}
 .wday .ic{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:var(--cream);border:1px solid var(--line)}
+.wday .ic{position:relative}
+.wday .ic .x2{position:absolute;top:-5px;right:-7px;min-width:15px;height:15px;padding:0 3px;border-radius:8px;background:var(--red);color:var(--cream);font:700 .58rem/15px var(--body);font-style:normal;text-align:center}
 .wday .ic svg{width:17px;height:17px}
 .wday .ic.on{border:0}
 .wday .ic.done{background:var(--cream)!important;color:#161616}
@@ -408,9 +410,9 @@ const PH = {
 };
 const WEEKS = [
   {n:1,d:'9–13 dic',from:'2026-12-07',ph:'base',focus:'Arranque: técnica en el gimnasio, primer fútbol y test del sábado.',note:'Miércoles 9: también vas a la nutricionista.',days:[['2026-12-09','A'],['2026-12-10','F'],['2026-12-12','T']]},
-  {n:2,d:'14–20 dic',from:'2026-12-14',ph:'base',focus:'Base: tu rutina de rodilla, fuerza general y pasadas el sábado.',days:[['2026-12-14','A'],['2026-12-15','F'],['2026-12-16','C'],['2026-12-17','F'],['2026-12-19','S']]},
-  {n:3,d:'21–27 dic',from:'2026-12-21',ph:'base',focus:'Base: misma estructura, un poco más de peso.',note:'Jueves 24 y viernes 25, libres. El sábado, pasadas suaves.',days:[['2026-12-21','A'],['2026-12-22','F'],['2026-12-23','C'],['2026-12-26','S']]},
-  {n:4,d:'28 dic–3 ene',from:'2026-12-28',ph:'descarga',focus:'Descarga: mismas sesiones con 2 series y los mismos pesos.',note:'Jueves 31 y viernes 1, libres.',days:[['2026-12-28','A'],['2026-12-29','F'],['2026-12-30','C'],['2027-01-02','S']]},
+  {n:2,d:'14–20 dic',from:'2026-12-14',ph:'base',focus:'Base: tu rutina de rodilla, fuerza general y pasadas el sábado.',note:'Esta semana el martes no entrenás. El lunes 14 hacés doble turno: intermitente a la mañana y gimnasio de piernas a las 18:00.',days:[['2026-12-14','I','Mañana'],['2026-12-14','A','18:00','Doble turno: a la mañana hiciste el intermitente. Si sentís las piernas pesadas, hacé una serie menos en sentadilla y peso muerto rumano.'],['2026-12-16','C'],['2026-12-17','F'],['2026-12-19','S']]},
+  {n:3,d:'21–27 dic',from:'2026-12-21',ph:'base',focus:'Base: misma estructura, un poco más de peso.',note:'Jueves 24 hay fútbol: confirmá el horario cuando te anotes. Viernes 25, libre. El sábado, pasadas suaves.',days:[['2026-12-21','A'],['2026-12-22','F'],['2026-12-23','C'],['2026-12-24','F'],['2026-12-26','S']]},
+  {n:4,d:'28 dic–3 ene',from:'2026-12-28',ph:'descarga',focus:'Descarga: mismas sesiones con 2 series y los mismos pesos.',note:'Jueves 31 hay fútbol: confirmá el horario cuando te anotes. Viernes 1, libre.',days:[['2026-12-28','A'],['2026-12-29','F'],['2026-12-30','C'],['2026-12-31','F'],['2027-01-02','S']]},
   {n:5,d:'4–10 ene',from:'2027-01-04',ph:'desarrollo',focus:'Desarrollo: más peso, saltos al step y tus ejercicios en versión explosiva.',note:'El sábado 9 es el segundo test.',days:[['2027-01-04','A'],['2027-01-05','F'],['2027-01-06','C'],['2027-01-07','F'],['2027-01-09','T']]},
   {n:6,d:'11–17 ene',from:'2027-01-11',ph:'desarrollo',focus:'Desarrollo: suben las series y aparecen los sprints lanzados del sábado.',days:[['2027-01-11','A'],['2027-01-12','F'],['2027-01-13','C'],['2027-01-14','F'],['2027-01-16','S']]},
   {n:7,d:'18–24 ene',from:'2027-01-18',ph:'desarrollo',focus:'La semana más pesada del plan. Dormí bien y comé bien.',days:[['2027-01-18','A'],['2027-01-19','F'],['2027-01-20','C'],['2027-01-21','F'],['2027-01-23','S']]},
@@ -483,6 +485,17 @@ function sessionFor(key, w){
       ['Puntuá el esfuerzo de 1 a 10','','Si martes y jueves dan 8 o más, el sábado va suave.'],
       ['Cena post-entreno','antes de 2 h','Proteína e hidratos: mirá la pestaña Nutrición.']]}],
     callout:TP?'Semana de puesta a punto: hacé la mitad o solo la parte técnica.':w.n===4?'Semana de descarga: si el entrenamiento es muy intenso, hacé la mitad.':null};
+
+  if(key==='I') return {title:'Intermitente por tu cuenta',place:'Plaza o cancha',dur:'45–50′',blocks:[
+    {at:'Antes',h:'Rodilla lista · 8′ en casa',items:[
+      ['Movilidad de cadera y tobillo','1 serie','',null,R],
+      ['Aprieto de cuádriceps + elevación de pierna','1 × 10 por pierna','Sin tobillera.',null,R],
+      ['Sentadilla isométrica a una pierna','3 × 10″ por pierna','Sin peso. Calma la rótula antes de correr.',null,R]]},
+    {h:'Trabajo',items:[WU_C,
+      ['Intermitente 15″-15″','2 × 8′',`15″ corriendo ${distTxt(15,100)} y 15″ de trote suave. 3′ caminando entre bloques.`],
+      ['Técnica con pelota','10′','Conducción, pases contra una pared y control orientado. Si no llevás pelota, salteala.'],
+      ['Vuelta a la calma','5–10′','Caminata y movilidad.']]}],
+    callout:'Doble turno: a las 18:00 tenés gimnasio de piernas. Desayuná con hidratos 1–2 h antes y almorzá bien (arroz, papa o fideos + proteína).'};
 
   if(key==='S'){
     const soft=w.n===3||w.n===4;
@@ -699,12 +712,12 @@ const ICO={
   check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>'
 };
 const ico=(k,cls='')=>`<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICO[k]}</svg>`;
-const SESS_ICO={A:'gym',C:'gym',F:'ball',S:'bolt',T:'timer'};
-const SESS_BG={A:'linear-gradient(135deg,#D33535,#7a2a52)',C:'linear-gradient(135deg,#734398,#0C1437)',F:'linear-gradient(135deg,#3b55c9,#0C1437)',S:'linear-gradient(135deg,#D33535,#734398)',T:'var(--g-main)'};
-const SESS_TIME={A:'18:00',C:'18:00',F:'18:30',S:'Partido o pasadas',T:'Test'};
+const SESS_ICO={A:'gym',C:'gym',F:'ball',I:'ball',S:'bolt',T:'timer'};
+const SESS_BG={A:'linear-gradient(135deg,#D33535,#7a2a52)',C:'linear-gradient(135deg,#734398,#0C1437)',F:'linear-gradient(135deg,#3b55c9,#0C1437)',I:'linear-gradient(135deg,#3b55c9,#0C1437)',S:'linear-gradient(135deg,#D33535,#734398)',T:'var(--g-main)'};
+const SESS_TIME={A:'18:00',C:'18:00',F:'18:30',I:'Mañana',S:'Partido o pasadas',T:'Test'};
 /* ---------- render de sesiones ---------- */
 function sessionCard(w,i,open){
-  const [date,key]=w.days[i]; const s=sessionFor(key,w); const id=`w${w.n}-${i}`; const isDone=!!done[id];
+  const [date,key,,dnote]=w.days[i]; const s=sessionFor(key,w); const tm=w.days.filter(x=>x[0]===date).length>1?w.days[i][2]:null; const callout=[s.callout,dnote].filter(Boolean).join(' '); const id=`w${w.n}-${i}`; const isDone=!!done[id];
   let n=0;
   const blocks=s.blocks.map(b=>`<div class="blk"><h4>${b.at?`<span class="loc">${esc(b.at)}</span>`:''}${esc(b.h)}</h4>${b.items.map(it=>{
     const m=it[0].match(/^([abc])\. (.*)$/); let num='';
@@ -716,17 +729,17 @@ function sessionCard(w,i,open){
 
   return `<details class="sess${isDone?' is-done':''}"${open?' open':''}>
     <summary><span class="sk" style="background:${SESS_BG[key]||'var(--g-main)'}">${ico(SESS_ICO[key]||'gym')}</span>
-      <span class="sinfo"><span class="day">${esc(fmt(date))} · ${esc(s.place)}</span><span class="ttl">${esc(s.title)}</span><span class="meta">${esc(s.dur)}</span></span>
+      <span class="sinfo"><span class="day">${esc(fmt(date))}${tm?` · ${esc(tm)}`:''} · ${esc(s.place)}</span><span class="ttl">${esc(s.title)}</span><span class="meta">${esc(s.dur)}</span></span>
       <label class="done" onclick="event.stopPropagation()"><input type="checkbox" data-done="${id}" ${isDone?'checked':''} aria-label="Sesión hecha">Hecha</label>
     </summary>
-    <div class="sbody">${blocks}${s.callout?`<p class="callout">${esc(s.callout)}</p>`:''}${key==='T'?`<button class="btn" type="button" onclick="showTab('tests');openTestForm('${testOf(date).id}')">Cargar resultados</button>`:''}</div></details>`;
+    <div class="sbody">${blocks}${callout?`<p class="callout">${esc(callout)}</p>`:''}${key==='T'?`<button class="btn" type="button" onclick="showTab('tests');openTestForm('${testOf(date).id}')">Cargar resultados</button>`:''}</div></details>`;
 }
 function currentWeek(){
   let pick=WEEKS[0];
   WEEKS.forEach(w=>{ if(TODAY>=w.from) pick=w; });
   return pick;
 }
-function allSessions(){ const out=[]; WEEKS.forEach(w=>w.days.forEach((d,i)=>out.push({w,i,date:d[0],key:d[1]}))); return out; }
+function allSessions(){ const out=[]; WEEKS.forEach(w=>w.days.forEach((d,i)=>out.push({w,i,date:d[0],key:d[1],time:d[2]||SESS_TIME[d[1]]}))); return out; }
 
 /* ---------- pestaña HOY ---------- */
 function testBanners(){
@@ -749,17 +762,21 @@ function renderHoy(){
   const sess=allSessions();
   let html=testBanners();
   const dd=D(TODAY); const dateLbl=`${DOWL[dd.getDay()]} ${dd.getDate()} de ${['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][dd.getMonth()]}`;
-  const todayS=sess.find(x=>x.date===TODAY);
+  const todayL=sess.filter(x=>x.date===TODAY); const todayS=todayL[0];
   const next=sess.find(x=>x.date>TODAY);
   const w=currentWeek(); const p=PH[w.ph];
   const mark=logoSvg('s','#FCF9F2','mark');
   if(TODAY>=PRESEASON){
     const hechas=sess.filter(x=>done[`w${x.w.n}-${x.i}`]).length;
     html+=`<section class="hero">${mark}<span class="eyebrow">${esc(dateLbl)}</span><h2>Arrancó la pretemporada</h2><p>Hiciste ${hechas} de ${sess.length} sesiones. Mirá tu progreso en Tests.</p></section>`;
+  } else if(todayL.length>1){
+    html+=`<section class="hero">${mark}<span class="eyebrow">Hoy · ${esc(dateLbl)}</span><h2>Doble turno</h2>
+      <div class="chips">${todayL.map(x=>`<span class="chip">${esc(x.time)} · ${esc(sessionFor(x.key,x.w).title)}</span>`).join('')}</div>
+      <button class="btn small go" type="button" onclick="const d=document.getElementById('today-sess');d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})">Ver las sesiones</button></section>`;
   } else if(todayS){
     const s=sessionFor(todayS.key,todayS.w);
     html+=`<section class="hero">${mark}<span class="eyebrow">Hoy · ${esc(dateLbl)}</span><h2>${esc(s.title)}</h2>
-      <div class="chips"><span class="chip">${esc(s.place)}</span><span class="chip">${esc(SESS_TIME[todayS.key]||'')}</span><span class="chip">${esc(s.dur)}</span></div>
+      <div class="chips"><span class="chip">${esc(s.place)}</span><span class="chip">${esc(todayS.time||'')}</span><span class="chip">${esc(s.dur)}</span></div>
       <button class="btn small go" type="button" onclick="const d=document.getElementById('today-sess');d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})">Ver la sesión</button></section>`;
   } else {
     const dow=dd.getDay();
@@ -786,11 +803,11 @@ function renderHoy(){
   if(TODAY<PRESEASON){
     const mon=D(w.from); const cells=[];
     for(let k=0;k<7;k++){ const d=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+k); const di=iso(d);
-      const idx=w.days.findIndex(x=>x[0]===di); const key=idx>=0?w.days[idx][1]:null; const isDone=idx>=0&&done[`w${w.n}-${idx}`];
-      cells.push(`<div class="wday${di===TODAY?' today':''}"><span class="d">${DOW[d.getDay()]}</span><span class="n">${d.getDate()}</span><span class="ic ${key?(isDone?'done':'on'):'off'}" style="${key&&!isDone?`background:${SESS_BG[key]}`:''}">${key?ico(isDone?'check':SESS_ICO[key]):ico('moon')}</span></div>`); }
+      const idxs=w.days.map((x,k)=>x[0]===di?k:-1).filter(k=>k>=0); const idx=idxs.length?idxs[0]:-1; const key=idx>=0?w.days[idx][1]:null; const isDone=idx>=0&&idxs.every(k=>done[`w${w.n}-${k}`]);
+      cells.push(`<div class="wday${di===TODAY?' today':''}"><span class="d">${DOW[d.getDay()]}</span><span class="n">${d.getDate()}</span><span class="ic ${key?(isDone?'done':'on'):'off'}" style="${key&&!isDone?`background:${SESS_BG[key]}`:''}">${key?ico(isDone?'check':SESS_ICO[key]):ico('moon')}${idxs.length>1?'<em class="x2">2</em>':''}</span></div>`); }
     html+=`<div class="card"><div class="sec-t"><h3>Tu semana</h3><span class="muted" style="font-size:.78rem">${esc(w.d)}</span></div><div class="weekstrip">${cells.join('')}</div>${w.note?`<p class="muted" style="font-size:.82rem">${esc(w.note)}</p>`:''}</div>`;
   }
-  if(todayS){ html+=`<span class="eyebrow">Tu sesión de hoy</span>${sessionCard(todayS.w,todayS.i,false).replace('<details class="sess','<details id="today-sess" class="sess')}`; }
+  if(todayS){ html+=`<span class="eyebrow">${todayL.length>1?'Tus sesiones de hoy':'Tu sesión de hoy'}</span>${todayL.map((x,k)=>{const c=sessionCard(x.w,x.i,false);return k?c:c.replace('<details class="sess','<details id="today-sess" class="sess');}).join('')}`; }
   if(next&&TODAY<PRESEASON) html+=`<span class="eyebrow">Próxima sesión</span>${sessionCard(next.w,next.i,false)}`;
   el.innerHTML=html;
   animateRings(el);
@@ -904,7 +921,7 @@ function renderReminders(){
   if(!A){ st.innerHTML='<p class="muted">Los recordatorios funcionan en la app instalada.</p>'; list.innerHTML=''; return; }
   let on=false; try{on=A.notificationsOn();}catch(e){}
   st.innerHTML=on
-    ? `<p>Las notificaciones están activadas. Te aviso 2 días y 1 día antes de cada test, y a la noche del test para cargar los resultados.</p><div class="row"><button class="btn ghost small" type="button" onclick="A.testNotification()">Probar notificación</button></div>`
+    ? `<p>Las notificaciones están activadas. Te aviso 2 días y 1 día antes de cada test, a la noche del test para cargar los resultados y el día anterior a cada fútbol para que te anotes.</p><div class="row"><button class="btn ghost small" type="button" onclick="A.testNotification()">Probar notificación</button></div>`
     : `<p><b>Las notificaciones están desactivadas.</b> Activalas para recibir los avisos de los tests.</p><div class="row"><button class="btn small" type="button" onclick="A.openNotificationSettings()">Activar notificaciones</button></div>`;
   let items=[]; try{items=JSON.parse(A.reminders());}catch(e){}
   const now=new Date();
@@ -984,7 +1001,7 @@ function renderGuia(){
     <div class="field"><label for="imp">Pegá una copia para restaurarla</label><textarea id="imp" placeholder='{"done":...}'></textarea></div>
     <div class="row"><button class="btn small" type="button" id="imp-btn" onclick="importData()">Restaurar copia</button></div>
   </div>
-  <p class="muted" style="font-size:.8rem">Plan general armado con tus datos. No reemplaza la evaluación médica ni el criterio de tu kinesiólogo. BR22 · versión 3.1.</p>`;
+  <p class="muted" style="font-size:.8rem">Plan general armado con tus datos. No reemplaza la evaluación médica ni el criterio de tu kinesiólogo. BR22 · versión 3.2.</p>`;
 }
 function exportData(){ const t=JSON.stringify({done,tests:res,log:foodLog}); if(A) A.share(t); else copyText(t); }
 let impArmed=false;
