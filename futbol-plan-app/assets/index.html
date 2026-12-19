@@ -226,7 +226,7 @@ h3{font-family:var(--body);font-style:normal;font-weight:600;font-size:1.05rem;t
 
 /* header */
 .bar{background:rgba(22,22,22,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:12px 16px}
-.bar .logo{display:flex;flex:none;height:44px}.bar .logo svg{height:44px;width:auto}
+.bar .logo{display:flex;flex:none;height:34px}.bar .logo svg{height:34px;width:auto}
 .bar .hi{font-family:var(--body);font-weight:600;font-size:1.15rem;line-height:1.1;letter-spacing:-.01em}
 .bar .sub{font-size:.74rem;letter-spacing:.02em}
 .cdw{display:flex;flex-direction:column;align-items:flex-end;line-height:1}
@@ -249,7 +249,7 @@ nav.tabs{background:rgba(22,22,22,.92);-webkit-backdrop-filter:blur(14px);backdr
 .hero .chips{display:flex;gap:6px;flex-wrap:wrap}
 .hero .chip{font-size:.74rem;font-weight:600;padding:5px 10px;border-radius:999px;background:rgba(22,22,22,.28);border:1px solid rgba(252,249,242,.18)}
 .hero .go{align-self:flex-start;background:var(--cream);color:#161616}
-.hero .mark{position:absolute;right:-46px;bottom:-40px;height:220px;width:auto;opacity:.12;pointer-events:none;z-index:0}
+.hero .mark{position:absolute;right:-30px;bottom:-34px;height:190px;width:auto;opacity:.12;pointer-events:none;z-index:0}
 .hero>*:not(.mark){position:relative;z-index:1}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .tile{border-radius:22px;padding:14px;background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;gap:6px;min-width:0;min-height:132px}
@@ -705,16 +705,9 @@ function techHtml(k){
 }
 
 
-/* ---------- logo BR22: letras modulares (bloque horizontal o cuadrado) ---------- */
-const LG={B:'M0 0H62A30 30 0 0 1 62 60A30 30 0 0 1 62 120H0Z',R:'M0 0H64A30 30 0 0 1 72 59L100 120H54L36 74V120H0Z',T:'M0 0H50A50 50 0 0 1 100 50V60L52 92H100V120H0V90L48 58H0Z'};
-const LH={B:[[42,30],[42,90]],R:[[44,30]],T:[[46,29]]};
-let _lgN=0;
-function logoSvg(layout,fill,cls,attrs){ const id='lg'+(++_lgN), gap=9, W=100, H=120;
-  const pos=layout==='h'?[['B',0,0],['R',W+gap,0],['T',2*(W+gap),0],['T',3*(W+gap),0]]:[['B',0,0],['R',W+gap,0],['T',0,H+gap],['T',W+gap,H+gap]];
-  const w=layout==='h'?4*W+3*gap:2*W+gap, h=layout==='h'?H:2*H+gap;
-  const holes=pos.map(([k,x,y])=>LH[k].map(([hx,hy])=>`<circle cx="${x+hx}" cy="${y+hy}" r="12" fill="#000"/>`).join('')).join('');
-  const shapes=pos.map(([k,x,y])=>`<path transform="translate(${x} ${y})" d="${LG[k]}"/>`).join('');
-  return `<svg class="${cls||''}" ${attrs||''} viewBox="-4 -4 ${w+8} ${h+8}" aria-label="BR22"><defs><mask id="${id}"><rect x="-10" y="-10" width="${w+20}" height="${h+20}" fill="#fff"/>${holes}</mask></defs><g mask="url(#${id})" fill="${fill}" stroke="${fill}" stroke-width="5" stroke-linejoin="round">${shapes}</g></svg>`; }
+/* ---------- logo: 22 en Instrument Sans semibold (contornos) ---------- */
+const LOGO22='M30 0V-103Q132 -187 200 -248Q269 -310 310 -357Q351 -404 368 -444Q386 -483 386 -521Q386 -571 358 -599Q330 -627 280 -627Q228 -627 195 -597Q162 -566 155 -511H23Q34 -612 104 -671Q174 -730 286 -730Q397 -730 460 -672Q524 -615 524 -513Q524 -462 506 -415Q489 -367 449 -316Q408 -264 341 -203Q273 -141 172 -63L141 -103H537V0Z M587 0V-103Q689 -187 757 -248Q826 -310 867 -357Q908 -404 925 -444Q943 -483 943 -521Q943 -571 915 -599Q887 -627 837 -627Q785 -627 752 -597Q719 -566 712 -511H580Q591 -612 661 -671Q731 -730 843 -730Q954 -730 1017 -672Q1081 -615 1081 -513Q1081 -462 1063 -415Q1046 -367 1006 -316Q965 -264 898 -203Q830 -141 729 -63L698 -103H1094V0Z';
+function logoSvg(layout,fill,cls,attrs){ return `<svg class="${cls||''}" ${attrs||''} viewBox="23 -730 1071 730" aria-label="22"><path fill="${fill}" d="${LOGO22}"/></svg>`; }
 /* ---------- íconos ---------- */
 const ICO={
   gym:'<path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/>',
@@ -1014,7 +1007,7 @@ function renderGuia(){
     <div class="field"><label for="imp">Pegá una copia para restaurarla</label><textarea id="imp" placeholder='{"done":...}'></textarea></div>
     <div class="row"><button class="btn small" type="button" id="imp-btn" onclick="importData()">Restaurar copia</button></div>
   </div>
-  <p class="muted" style="font-size:.8rem">Plan general armado con tus datos. No reemplaza la evaluación médica ni el criterio de tu kinesiólogo. BR22 · versión 3.2.2.</p>`;
+  <p class="muted" style="font-size:.8rem">Plan general armado con tus datos. No reemplaza la evaluación médica ni el criterio de tu kinesiólogo. BR22 · versión 3.3.</p>`;
 }
 function exportData(){ const t=JSON.stringify({done,tests:res,log:foodLog}); if(A) A.share(t); else copyText(t); }
 let impArmed=false;
