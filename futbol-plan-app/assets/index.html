@@ -8,8 +8,7 @@
 /* App de una columna: barra superior, contenido por pestaña y navegación fija abajo. */
 @font-face{font-family:'Instrument Sans';src:url('fonts/InstrumentSans.ttf');font-weight:400 700;font-stretch:75% 100%;font-style:normal}
 @font-face{font-family:'Instrument Sans';src:url('fonts/InstrumentSans-Italic.ttf');font-weight:400 700;font-stretch:75% 100%;font-style:italic}
-@font-face{font-family:'Bitcount';src:url('fonts/BitcountGridSingle.ttf');font-weight:100 900}
-/* BR22 · oscura, con la paleta de Sholem: rojo y azul en partes iguales, violeta de apoyo. Números en puntos, títulos en itálica condensada. */
+/* BR22 · oscura, con la paleta de Sholem: rojo y azul en partes iguales, violeta de apoyo. Números en Instrument Sans, títulos en itálica condensada. */
 :root{
   --bg:#161616; --surface:#1E1E1E; --surface-2:#272625; --ink:#FCF9F2; --muted:#A39E95; --line:#2E2D2B;
   --accent:#D33535; --accent-soft:rgba(211,53,53,.16); --on-accent:#FCF9F2;
@@ -22,7 +21,7 @@
   --g-blue:radial-gradient(140% 120% at 0% 0%,rgba(84,104,220,.55) 0%,rgba(12,20,55,0) 65%),#121831;
   --g-violet:radial-gradient(140% 120% at 0% 0%,rgba(115,67,152,.75) 0%,rgba(115,67,152,0) 65%),#1E1E1E;
   --display:'Instrument Sans',system-ui,sans-serif; --body:'Instrument Sans',system-ui,sans-serif;
-  --dots:'Bitcount',ui-monospace,monospace;
+  --num:'Instrument Sans',system-ui,sans-serif;
   color-scheme:dark;
 }
 
@@ -220,13 +219,13 @@ h3{font-family:var(--body);font-style:normal;font-weight:600;font-size:1.05rem;t
 .btn{border-radius:999px;padding:11px 18px;background:var(--red);font-weight:600;letter-spacing:.01em}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid rgba(252,249,242,.22)}
 .btn.small{padding:7px 14px}
-.dots{font-family:var(--dots);font-weight:500;font-variant-numeric:tabular-nums;letter-spacing:.02em;line-height:.9}
+.dots{font-family:var(--num);font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em;line-height:.95}
 .banner{border-radius:18px;background:var(--warn-soft);border:1px solid rgba(232,180,74,.35)}
 .callout,.callout-card{background:rgba(252,249,242,.05)!important;border:1px solid var(--line)!important;border-radius:14px}
 
 /* header */
 .bar{background:rgba(22,22,22,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:12px 16px}
-.bar .logo{display:flex;flex:none;height:34px}.bar .logo svg{height:34px;width:auto}
+.bar .logo{display:flex;flex:none;height:42px}.bar .logo svg{height:42px;width:auto}
 .bar .hi{font-family:var(--body);font-weight:600;font-size:1.15rem;line-height:1.1;letter-spacing:-.01em}
 .bar .sub{font-size:.74rem;letter-spacing:.02em}
 .cdw{display:flex;flex-direction:column;align-items:flex-end;line-height:1}
@@ -249,14 +248,14 @@ nav.tabs{background:rgba(22,22,22,.92);-webkit-backdrop-filter:blur(14px);backdr
 .hero .chips{display:flex;gap:6px;flex-wrap:wrap}
 .hero .chip{font-size:.74rem;font-weight:600;padding:5px 10px;border-radius:999px;background:rgba(22,22,22,.28);border:1px solid rgba(252,249,242,.18)}
 .hero .go{align-self:flex-start;background:var(--cream);color:#161616}
-.hero .mark{position:absolute;right:-30px;bottom:-34px;height:190px;width:auto;opacity:.12;pointer-events:none;z-index:0}
+.hero .mark{position:absolute;right:-24px;bottom:-40px;height:220px;width:auto;opacity:.12;pointer-events:none;z-index:0}
 .hero>*:not(.mark){position:relative;z-index:1}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .tile{border-radius:22px;padding:14px;background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;gap:6px;min-width:0;min-height:132px}
 .tile.wide{grid-column:1/-1;min-height:0}
 .tile.t-red{background:var(--g-red)}.tile.t-blue{background:var(--g-blue)}.tile.t-violet{background:var(--g-violet)}
 .tile .lbl{font-size:.7rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:rgba(252,249,242,.72)}
-.tile .big{font-family:var(--dots);font-size:2.7rem;line-height:.9;font-weight:500}
+.tile .big{font-family:var(--num);font-size:2.6rem;line-height:.95;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .tile .big small{font-family:var(--body);font-size:.85rem;font-weight:500;color:var(--muted);margin-left:4px}
 .tile .foot{margin-top:auto;font-size:.78rem;color:var(--muted)}
 .tile .row2{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -264,7 +263,7 @@ nav.tabs{background:rgba(22,22,22,.92);-webkit-backdrop-filter:blur(14px);backdr
 .ring circle{fill:none;stroke-width:7}
 .ring .t{stroke:rgba(252,249,242,.1)}
 .ring .v{stroke:url(#gRing);stroke-linecap:round;transition:stroke-dashoffset 1s cubic-bezier(.2,.7,.2,1)}
-.ring text{font-family:var(--dots);font-size:17px;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.ring text{font-family:var(--num);font-weight:600;font-size:16px;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
 .mbars{display:flex;flex-direction:column;gap:7px;margin-top:4px}
 .mbars .r{display:grid;grid-template-columns:64px 1fr 54px;gap:8px;align-items:center;font-size:.76rem;color:var(--muted)}
 .mbars .r b{color:var(--ink);text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
@@ -274,7 +273,7 @@ nav.tabs{background:rgba(22,22,22,.92);-webkit-backdrop-filter:blur(14px);backdr
 .wday{display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 0;border-radius:16px;min-width:0}
 .wday.today{background:rgba(252,249,242,.06);outline:1px solid rgba(252,249,242,.16)}
 .wday .d{font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-.wday .n{font-family:var(--dots);font-size:1.05rem}
+.wday .n{font-family:var(--num);font-weight:600;font-size:1rem}
 .wday .ic{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:var(--cream);border:1px solid var(--line)}
 .wday .ic{position:relative}
 .wday .ic .x2{position:absolute;top:-5px;right:-7px;min-width:15px;height:15px;padding:0 3px;border-radius:8px;background:var(--red);color:var(--cream);font:700 .58rem/15px var(--body);font-style:normal;text-align:center}
@@ -303,7 +302,7 @@ details.sess.is-done .sk{background:var(--cream)!important;color:#161616}
 .timeline{gap:6px}
 .wk{border-radius:16px;border:1px solid var(--line);border-top:1px solid var(--line);background:var(--surface);position:relative;overflow:hidden;padding:8px 8px 10px}
 .wk::after{content:"";position:absolute;left:8px;right:8px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--ph)}
-.wk .n{font-family:var(--dots);font-weight:500;font-size:1.2rem}
+.wk .n{font-family:var(--num);font-weight:600;font-size:1.2rem}
 .wk[aria-pressed="true"]{background:var(--g-main);border-color:transparent}
 .wk[aria-pressed="true"] .dt{color:rgba(252,249,242,.8)}
 .wk .pr i{border-color:rgba(252,249,242,.4)}.wk .pr i.on{background:var(--cream);border-color:var(--cream)}
@@ -312,11 +311,11 @@ details.tech>summary{color:var(--red)}
 .tpn svg{border-radius:10px}
 
 /* tests */
-.vam b{font-family:var(--dots);font-weight:500;color:var(--ink)}
+.vam b{font-family:var(--num);font-weight:600;color:var(--ink)}
 .prog{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .pm{background:rgba(252,249,242,.04);border:1px solid var(--line);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0}
 .pm .lbl{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-.pm .v{font-family:var(--dots);font-size:1.6rem;line-height:1}
+.pm .v{font-family:var(--num);font-weight:600;font-size:1.6rem;line-height:1}
 .pm .v small{font-family:var(--body);font-size:.75rem;color:var(--muted);margin-left:3px}
 .pm .bars{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;align-items:end;height:54px}
 .pm .bars div{display:flex;flex-direction:column;align-items:center;gap:3px;height:100%;justify-content:flex-end}
@@ -328,14 +327,14 @@ details.tech>summary{color:var(--red)}
 .field input,textarea,.logent input,.logent textarea{background:var(--surface-2)!important;border-color:var(--line)!important;color:var(--ink)!important}
 
 /* comida */
-.kc b{font-family:var(--dots)!important;font-weight:500;font-size:2.8rem!important}
+.kc b{font-family:var(--num)!important;font-weight:600;font-size:2.8rem!important}
 .seg button,.optchips button,.daychips button,.subnav button{background:var(--surface);border-color:var(--line);color:var(--ink)}
 .seg button[aria-pressed="true"],.optchips button[aria-pressed="true"],.daychips button[aria-pressed="true"]{background:var(--g-main);border-color:transparent}
 .seg button[aria-pressed="true"] span{color:rgba(252,249,242,.82)}
 .subnav button[aria-selected="true"]{background:var(--red);border-color:var(--red)}
-.daychips button b{font-family:var(--dots);font-weight:500}
+.daychips button b{font-family:var(--num);font-weight:600}
 .pp span{background:rgba(211,53,53,.16);color:#ff8f8f}.pp span.c{background:rgba(240,163,90,.14);color:var(--rod)}.pp span.g{background:rgba(167,123,219,.16);color:var(--violet-l)}
-.nmh .mt,.nstep .mt{font-family:var(--dots);font-weight:500;color:var(--red)}
+.nmh .mt,.nstep .mt{font-family:var(--num);font-weight:600;color:var(--red)}
 .nstep.train{background:var(--g-main);color:var(--cream)}.nstep.train .mt{color:var(--cream)}
 .mb{background:rgba(252,249,242,.1)}
 .toast{background:var(--cream);color:#161616;border-radius:16px;font-weight:500}
@@ -356,7 +355,7 @@ details[open]>.sbody,details.tech[open]>*:not(summary){animation:rise .35s ease 
 <body>
 <header class="bar">
   <span id="hdr-logo" class="logo"></span>
-  <div class="grow"><div class="hi">Buenas, Berre</div><div class="sub" id="bar-sub">#22 · Central</div></div>
+  <div class="grow"><div class="hi">Buenas, Bruno</div><div class="sub" id="bar-sub">#22 · Central</div></div>
   <div class="cdw"><span class="dots" id="cd">—</span><span>días</span></div>
 </header>
 
@@ -705,9 +704,9 @@ function techHtml(k){
 }
 
 
-/* ---------- logo: 22 en Instrument Sans semibold (contornos) ---------- */
-const LOGO22='M30 0V-103Q132 -187 200 -248Q269 -310 310 -357Q351 -404 368 -444Q386 -483 386 -521Q386 -571 358 -599Q330 -627 280 -627Q228 -627 195 -597Q162 -566 155 -511H23Q34 -612 104 -671Q174 -730 286 -730Q397 -730 460 -672Q524 -615 524 -513Q524 -462 506 -415Q489 -367 449 -316Q408 -264 341 -203Q273 -141 172 -63L141 -103H537V0Z M587 0V-103Q689 -187 757 -248Q826 -310 867 -357Q908 -404 925 -444Q943 -483 943 -521Q943 -571 915 -599Q887 -627 837 -627Q785 -627 752 -597Q719 -566 712 -511H580Q591 -612 661 -671Q731 -730 843 -730Q954 -730 1017 -672Q1081 -615 1081 -513Q1081 -462 1063 -415Q1046 -367 1006 -316Q965 -264 898 -203Q830 -141 729 -63L698 -103H1094V0Z';
-function logoSvg(layout,fill,cls,attrs){ return `<svg class="${cls||''}" ${attrs||''} viewBox="23 -730 1071 730" aria-label="22"><path fill="${fill}" d="${LOGO22}"/></svg>`; }
+/* ---------- logo: dos 2 encastrados (uno girado 180°) ---------- */
+const LOGO22='M0 0L335 0L335 76.4L138.9 289.7Q116 314.8 107.5 331.3Q98 349.8 98 373Q98 391.3 114.9 405.6Q135.5 423 166 423Q196.5 423 217.1 405.6Q234 391.3 234 373L234 315Q234 284.8 247 257Q260.6 227.9 286.2 206.1Q310.8 185.3 342.7 174.6Q371.3 165 402 165Q432.7 165 461.3 174.6Q493.2 185.3 517.8 206.1Q543.4 227.9 557 257Q570 284.8 570 315Q570 362.4 549.5 402.3Q534.9 430.8 502.9 465.7L385 594L568 594L568 688L233 688L233 611.6L429.1 398.3Q452 373.2 460.5 356.7Q470 338.2 470 315Q470 296.7 453.1 282.4Q432.5 265 402 265Q371.5 265 350.9 282.4Q334 296.7 334 315L334 373Q334 403.2 321 431Q307.4 460.1 281.8 481.9Q257.2 502.7 225.3 513.4Q196.7 523 166 523Q135.3 523 106.7 513.4Q74.8 502.7 50.2 481.9Q24.6 460.1 11 431Q-2 403.2 -2 373Q-2 325.6 18.5 285.7Q33.1 257.2 65.1 222.3L183 94L0 94L0 0Z';
+function logoSvg(layout,fill,cls,attrs){ return `<svg class="${cls||''}" ${attrs||''} viewBox="-2 0 572 688" aria-label="22"><path fill="${fill}" d="${LOGO22}"/></svg>`; }
 /* ---------- íconos ---------- */
 const ICO={
   gym:'<path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/>',
@@ -1007,7 +1006,7 @@ function renderGuia(){
     <div class="field"><label for="imp">Pegá una copia para restaurarla</label><textarea id="imp" placeholder='{"done":...}'></textarea></div>
     <div class="row"><button class="btn small" type="button" id="imp-btn" onclick="importData()">Restaurar copia</button></div>
   </div>
-  <p class="muted" style="font-size:.8rem">Plan general armado con tus datos. No reemplaza la evaluación médica ni el criterio de tu kinesiólogo. BR22 · versión 3.3.</p>`;
+  <p class="muted" style="font-size:.8rem">Plan general armado con tus datos. No reemplaza la evaluación médica ni el criterio de tu kinesiólogo. BR22 · versión 3.4.</p>`;
 }
 function exportData(){ const t=JSON.stringify({done,tests:res,log:foodLog}); if(A) A.share(t); else copyText(t); }
 let impArmed=false;
