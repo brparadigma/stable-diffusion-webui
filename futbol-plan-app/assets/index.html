@@ -500,18 +500,31 @@ function sessionFor(key, w){
   if(key==='S'){
     const soft=w.n===3||w.n===4;
     const items={
-      base:[['Aceleraciones de 10 m',soft?'4 reps':'6 reps','De frente, de costado y de espaldas con giro. Pausa 60″.'],
-            ['Pasadas de 100 m al 70–75%',soft?'1 × 6':'2 × 6','Cada una en 20–22″, 40″ caminando entre pasadas y 3′ entre series.'],BALL('10′')],
+      base:[['Aceleraciones de 10 m',soft?'4 reps':'6 reps',soft?'A fondo y volvés caminando. 2 de frente, 1 de costado y 1 de espaldas con giro. Pausa 60″.':'A fondo y volvés caminando. 2 de frente, 2 de costado (perfilado, salís cruzando, una a cada lado) y 2 de espaldas con giro (retrocedés 2 pasos, girás la cadera y salís). Pausa 60″.'],
+            ['Pasadas de 100 m al 70–75%',soft?'1 × 6':'2 × 6','Rápido pero cómodo, no es sprint: cada una en 20–22″. 40″ caminando entre pasadas y 3′ entre series. Si las últimas pasan de 23″, cortá la serie.']],
       desarrollo:[['Sprints lanzados de 30 m','4 reps','20 m de entrada progresiva y 30 m a fondo. Pausa 3′.'],
             ['Retroceder, girar la cadera y sprint de 15 m','6 reps','El arranque del central. Pausa 60″.'],
             ['Intermitente 30″-30″',w.n===7?'2 × 10':'2 × 8',`30″ corriendo ${distTxt(30,90)} y 30″ de trote suave. 3′ entre bloques.`]],
       especifico:[['Sprints lanzados de 30 m','5 reps','Pausa 3′.'],
             ['Sprints repetidos: 6 × 30 m',w.n===9?'3 series':'2 series','Uno cada 25″, volvés caminando. 4′ entre series.'],
             ['Circuito de central','2 × 6','Retroceder 5 m, salto cabezazo, sprint 15 m, frenar y lateral 5 m. Pausa 40″.']]}[P]||[];
-    return {title:'Partido o pasadas en el parque',place:'Parque o cancha',dur:'50–60′',blocks:[
+    return {title:'Partido o pasadas en el parque',place:'Parque o cancha',dur:P==='base'&&!soft?'60–70′':'50–60′',blocks:[
+      {at:'Antes',h:'Rodilla lista · 8′ en casa o al llegar',items:[
+        ['Movilidad de cadera y tobillo','1 serie','',null,R],
+        ['Aprieto de cuádriceps + elevación de pierna','1 × 10 por pierna','Sin tobillera.',null,R],
+        ['Sentadilla isométrica a una pierna','3 × 10″ por pierna','Sin peso. Calma la rótula antes de correr.',null,R]]},
       {at:'Si hay partido',h:'Esa es tu sesión',num:false,items:[['Partido','','Hacé antes la entrada en calor de rodilla. El domingo, descanso total.']]},
-      {at:'Si no hay',h:'Pasadas',items:[WU_C,...items]}],
-      callout:soft?'Versión suave: la mitad de las series.':null};
+      {at:'Si no hay',h:'Pasadas',items:[WU_C,...items]},
+      ...(P==='base'?[{at:'Después de las pasadas',h:'Pies de central y core · 12′',items:[
+        ['Retroceso con giro de cadera',soft?'2 × 10 m':'4 × 10 m','Al 70%, que salga limpio. 3 pasos cortos para atrás, girás la cadera y salís de frente 5 m. Alterná el lado.'],
+        ['Lateral + cruce y salida',soft?'2 reps':'4 reps','3 pasos laterales cortos sin juntar los pies, en el tercero cruzás y salís de frente 5 m. Mitad hacia cada lado.'],
+        ['Carioca','2 × 20 m','Una hacia cada lado. Suelta la cadera para los giros.'],
+        ['Plancha frontal',soft?'2 × 30″':'3 × 30″','En el pasto.'],
+        ['Plancha lateral','2 × 20″ por lado',''],
+        ['Puente de glúteo a una pierna','2 × 10 por pierna','Le saca carga a la rodilla.'],
+        ['Isometría de cuello','2 × 10″ en 4 direcciones','Empujá la frente, la nuca y cada costado contra tu mano.']]}]:[]),
+      {h:'Cierre',num:false,items:[['Vuelta a la calma','5′','Caminata y movilidad.'],...(P==='base'?[['Si llevás pelota','10′ más','Conducción con los dos perfiles, control orientado y pases largos de 30–40 m.']]:[])]}],
+      callout:soft?'Versión suave: la mitad de las series. Si la rodilla pasa de 3 a 4–5, cortá las pasadas y hacé solo pies y core.':'Si la rodilla pasa de 3 a 4–5, cortá las pasadas y hacé solo pies y core. Mañana, descanso total.'};
   }
 
   if(key==='A'){
@@ -1001,7 +1014,7 @@ function renderGuia(){
     <div class="field"><label for="imp">Pegá una copia para restaurarla</label><textarea id="imp" placeholder='{"done":...}'></textarea></div>
     <div class="row"><button class="btn small" type="button" id="imp-btn" onclick="importData()">Restaurar copia</button></div>
   </div>
-  <p class="muted" style="font-size:.8rem">Plan general armado con tus datos. No reemplaza la evaluación médica ni el criterio de tu kinesiólogo. BR22 · versión 3.2.1.</p>`;
+  <p class="muted" style="font-size:.8rem">Plan general armado con tus datos. No reemplaza la evaluación médica ni el criterio de tu kinesiólogo. BR22 · versión 3.2.2.</p>`;
 }
 function exportData(){ const t=JSON.stringify({done,tests:res,log:foodLog}); if(A) A.share(t); else copyText(t); }
 let impArmed=false;
