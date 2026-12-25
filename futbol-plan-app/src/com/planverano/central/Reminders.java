@@ -52,6 +52,11 @@ final class Reminders {
         {"13", "2027-02-07 12:00", "Faltan los resultados del test final",
             "Cargalos en la app para ver tu progreso completo.", "tests", "t3"},
 
+        {"15", "2027-01-05 20:00", "Mañana tenés control con la nutricionista",
+            "Andá en las mismas condiciones que el 16 de diciembre. Después cargá los resultados en Comida → Cuerpo.", "nutri", null},
+        {"16", "2027-01-06 20:30", "Cargá tu control de la nutricionista",
+            "Peso, masa adiposa, masa muscular y pliegues, en Comida → Cuerpo.", "nutri", null},
+
         {"14", "2027-02-12 20:00", "Mañana arranca la pretemporada",
             "Hoy descanso. Dormí bien y llegá con ganas.", "hoy", null},
     };
